@@ -1,5 +1,9 @@
 # Cambios respecto al port original
 
+## Mundo generado en el mapa de pruebas (Subversión 1.66)
+- `worldgen.js`: copia de `dist/worldgen.js` del repo [worldgen](https://github.com/moportor6-art/worldgen) (adaptador `pokebonk`: `pueblo` y `ruta`), cargado antes de `paleta.js` en `index.html`.
+- `paleta.js`: casilla «🌱 Mundo generado» en el diálogo del Mapa de pruebas; `zonaGen(nz, semilla)` convierte la zona de worldgen al formato de `zona(n)` (bloques con `T[clave]`) y `construir` la usa si la partida la pidió. Sin la casilla, todo sigue igual.
+
 ## Suicune y El Ojo del Lago (Subversión 1.65)
 - `main-…js`: arena `rage` portada de la 0.10.13 (`pbRage()`: clase y disposición, perezosa para extender `dm`); importa `MeshBasicMaterial` y `DataTexture` de Three.
 - `menus-…js`: kit de Suicune (`pbSuicune()`, en `BP` para `rage`/245), `generateArena` de la 0.10.13 (admite `sink` y `bowl`) y catálogo `yd.ragelake`.

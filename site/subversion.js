@@ -4,16 +4,36 @@
    Para una nueva subversión: cambia SUB y añade una entrada al principio de "items" y de "changelog". */
 (() => {
   const OFICIAL = '0.9.9';
-  const SUB = '1.65';
+  const SUB = '1.66';
   const AUTOR = 'Actualización hecha por moportor6 (no oficial)';
   const PIE = '> Juego original de Charcher. Port Android de JayElDragon.';
 
   const items = [
     {
+      id: 'moportor6-sub-1.66',
+      date: Date.UTC(2026, 10, 27, 21, 0),
+      tag: 'nuevo',
+      pinned: true,
+      sub: true,
+      author: AUTOR,
+      title: `PokéBonk Remaster: versión ${OFICIAL} oficial - Subversión 1.66`,
+      summary: 'Mapa de pruebas: opción «Mundo generado» con pueblos y una ruta nuevos en cada partida.',
+      body: [
+        `Subversión **no oficial** hecha por moportor6 sobre la versión **${OFICIAL}** oficial. La versión oficial no cambia.`,
+        ``,
+        `- En el **🧪 Mapa de pruebas** hay una casilla nueva: **🌱 Mundo generado**. Con ella, las tres zonas salen del generador **worldgen** en vez de Pueblo Paleta, la Ruta 1 y Ciudad Verde.`,
+        `- **Zona 1 y 3**: pueblos con calles, casas de techo de colores con su puerta a la calle, buzones, carteles, faroles, jardines vallados y un estanque con muelle.`,
+        `- **Zona 2**: una ruta con camino que serpentea, hierba alta, bordillos con hueco y árboles.`,
+        `- Cada partida es distinta (la semilla sale en el aviso de cada zona). Sin la casilla, el mapa de pruebas sigue igual que antes.`,
+        ``,
+        PIE
+      ].join('\n')
+    },
+    {
       id: 'moportor6-sub-1.65',
       date: Date.UTC(2026, 10, 20, 20, 0),
       tag: 'nuevo',
-      pinned: true,
+      pinned: false,
       sub: true,
       author: AUTOR,
       title: `PokéBonk Remaster: versión ${OFICIAL} oficial - Subversión 1.65`,
@@ -3540,6 +3560,16 @@
   // Entradas propias para la ventana Novedades (botón de la versión junto al logo).
   // Categorías iguales a las oficiales: new, better, balance, fix, event, coop.
   const changelog = [
+    {
+      oficial: OFICIAL,
+      sub: '1.66',
+      date: '2026-11-27',
+      title: 'Mundo generado en el mapa de pruebas.',
+      notes: [
+        ['new', 'Casilla «Mundo generado» en el Mapa de pruebas: pueblos y ruta de bloques nuevos en cada partida (worldgen).'],
+        ['new', 'Pueblos con calles, casas, buzones, faroles, jardines y estanque; ruta con hierba alta, bordillos y árboles.']
+      ]
+    },
     {
       oficial: OFICIAL,
       sub: '1.65',

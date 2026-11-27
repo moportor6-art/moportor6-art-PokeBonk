@@ -20,6 +20,8 @@
   if (window.PB_EDICION !== 'lite') return;
   const H = () => window.PB_HISTORIA, meta = () => window.__pbMeta;
   let pend = null;
+  // 1.66: «Mundo generado» (repo worldgen, ./worldgen.js): las 3 zonas salen de WorldGen.adapters.pokebonk
+  let genera = false;
 
   // ---------- menú de inicio ----------
   setInterval(() => {
@@ -35,7 +37,8 @@
   function elegir() {
     const h = H(), p = meta()?.profile; if (!h || !p) return;
     const c = h.capa('kanto'), d = document.createElement('div'); d.className = 'hb';
-    d.innerHTML = `<button class="hx" aria-label="Cerrar">✕</button><h2>🧪 Mapa de pruebas: Pueblo Paleta</h2><p class="sub">Pueblo Paleta, la Ruta 1 y Ciudad Verde hechos de bloques. Entra en las casas. No cuenta para récords ni logros.</p><div style="max-height:50vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${[...p.league].sort((x, y) => x - y).map(sp => `<button class="hbt" data-sp="${sp}" style="display:flex;flex-direction:column;align-items:center"><img src="./assets/portraits/${sp}.png" alt="" loading="lazy" style="width:48px;height:48px">${h.nombrePk(sp)}</button>`).join('')}</div>`;
+    d.innerHTML = `<button class="hx" aria-label="Cerrar">✕</button><h2>🧪 Mapa de pruebas: Pueblo Paleta</h2><p class="sub">Pueblo Paleta, la Ruta 1 y Ciudad Verde hechos de bloques. Entra en las casas. No cuenta para récords ni logros.</p><label class="sub" style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:6px 0 10px"><input type="checkbox" class="pb-wg"${genera ? ' checked' : ''}> 🌱 Mundo generado (worldgen): pueblos y ruta nuevos en cada partida</label><div style="max-height:50vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${[...p.league].sort((x, y) => x - y).map(sp => `<button class="hbt" data-sp="${sp}" style="display:flex;flex-direction:column;align-items:center"><img src="./assets/portraits/${sp}.png" alt="" loading="lazy" style="width:48px;height:48px">${h.nombrePk(sp)}</button>`).join('')}</div>`;
+    const wg = d.querySelector('.pb-wg'); if (wg) wg.onchange = () => { genera = wg.checked; };
     d.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => {
       pend = +x.dataset.sp; h.cerrar();
       Promise.resolve(window.__pbApp?.startRun?.({ species: pend, biome: 'encina', tier: 0, boosts: [], mode: 'standard' })).catch(() => { pend = null; });
@@ -396,9 +399,18 @@
     return { ox, oz, Y0, Z, mallas, cols };
   }
 
+  // Zona generada por worldgen (mismo formato que zona(n); los bloques llegan como claves de T).
+  // Zona 1: pueblo · zona 2: ruta · zona 3: pueblo más grande. Sin interiores ni personajes.
+  function zonaGen(nz, semilla) {
+    const A = window.WorldGen?.adapters?.pokebonk; if (!A) return null;
+    const g = nz === 2 ? A.ruta(semilla + nz) : A.pueblo(semilla + nz, nz === 3 ? { ancho: 64, largo: 68, casas: 8 } : {});
+    const V = new Map(); for (const [x, y, z, b] of g.V) if (T[b]) V.set(`${x},${y},${z}`, T[b]);
+    return { R: g.R, V, cruces: g.cruces, suelo: g.suelo, col: g.col, puertas: [], vallas: g.vallas, cubos: [], puntos: [], ini: g.ini, cuartos: [], generada: true };
+  }
+
   async function construir(run, nz) {
     const C = clases(run); if (!C) return null;
-    const t = run.terrain, Z = zona(nz), sitio = claro(t, Z.R); if (!sitio) return null;
+    const t = run.terrain, Z = (run.__pbPrueba?.gen && zonaGen(nz, run.__pbPrueba.gen)) || zona(nz), sitio = claro(t, Z.R); if (!sitio) return null;
     const s = await levantar(run, C, Z, sitio);
     if (Z.cuartos.length) {
       const I = interiores(Z.cuartos), si = claro(t, I.R, { x0: sitio.ox + Z.R.x0, x1: sitio.ox + Z.R.x1, z0: sitio.oz + Z.R.z0, z1: sitio.oz + Z.R.z1 });
@@ -501,7 +513,7 @@
   setInterval(async () => {
     const run = window.__pbRun;
     if (!run?.player) return;
-    if (pend != null && run.state === 'play' && run.startSpecies === pend && !run.__pbPrueba && clases(run)) { pend = null; run.__pbPrueba = { hecho: new Set() }; }
+    if (pend != null && run.state === 'play' && run.startSpecies === pend && !run.__pbPrueba && clases(run)) { pend = null; run.__pbPrueba = { hecho: new Set(), gen: genera ? 1 + Math.floor(Math.random() * 99999) : 0 }; }
     const P = run.__pbPrueba;
     if (!P || run.state !== 'play' || obra) return;
     const nz = Math.min(3, run.stage ?? 1);
@@ -516,7 +528,7 @@
           try { run.setZoneLook({ ...run.zone, ...CIELO[nz] }); } catch {}
           // Música tranquila en los pueblos (si no elegiste una pista en la radio).
           if (nz !== 2 && !window.PB_RADIO?.()) try { run.music = 'menu'; run.audio.playTrack('menu'); } catch {}
-          run.ui.banner(`${ZONAS[nz]} · mapa de pruebas`, nz === 1 ? 'Entra en las casas: tu madre, la hermana de Azul y el Prof. Oak te esperan' : nz === 2 ? 'Cuidado con la hierba alta… y con tu rival' : 'Centro Pokémon, Tienda y un viejo que no te deja pasar', '#8ae88a');
+          if (s.Z.generada) run.ui.banner(`🌱 ${nz === 2 ? 'Ruta' : 'Pueblo'} generado · zona ${nz}`, `worldgen · semilla ${P.gen + nz}`, '#7ee08a'); else run.ui.banner(`${ZONAS[nz]} · mapa de pruebas`, nz === 1 ? 'Entra en las casas: tu madre, la hermana de Azul y el Prof. Oak te esperan' : nz === 2 ? 'Cuidado con la hierba alta… y con tu rival' : 'Centro Pokémon, Tienda y un viejo que no te deja pasar', '#8ae88a');
         }
       } catch (e) { try { console.warn('[paleta]', e); } catch {} }
       obra = false;
