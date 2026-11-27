@@ -1,0 +1,150 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   Trainer profile (Nov 2026), app/profile.js
+   The Trainer Card (avatar + favourite on a little stage, name, rank, stats), the
+   avatar picker and the favourite picker. Text in 8px steps, flat colours only.
+   ════════════════════════════════════════════════════════════════════════════ */
+.game-modal-header--profile { background: #2e6eb5; }
+body.dark-mode .game-modal-header--profile { background: #1f4f86; }
+#profile-modal .prof-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+#profile-modal [data-prof-body] { display: flex; flex-direction: column; gap: 10px; }
+
+/* A trainer sprite cropped to head and shoulders (icons). */
+.prof-face { position: relative; display: inline-block; flex: none; overflow: hidden; vertical-align: middle; }
+.prof-face img { position: absolute; max-width: none; image-rendering: pixelated; }
+
+/* Nav button: the avatar's face, plus a dot when rewards wait. */
+.has-ready-dot { position: relative; }
+.has-ready-dot::after { content: ''; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; background: var(--red, #d03030); border: 2px solid var(--outline); pointer-events: none; }
+
+/* ── Card ── */
+.prof-card { display: grid; gap: 10px; background: #f4f0e4; border: 2px solid var(--outline); box-shadow: 3px 3px 0 var(--outline); padding: 10px; color: var(--text-main); }
+/* A Platinum battle background (img/stage/bg-*.png, 512x160) with a platform under each. */
+.prof-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; height: 192px; background: #a8d8f0 center bottom / cover no-repeat; image-rendering: pixelated; border: 2px solid var(--outline); overflow: hidden; }
+.prof-stage-slot { position: relative; z-index: 1; font: inherit; cursor: pointer; background: none; border: 0; padding: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: inherit; }
+div.prof-stage-slot { cursor: default; }
+/* Only the trainer / Pokémon themselves (sprite, platform, label) take clicks, not the whole
+   half of the stage; the Background button gets a 10px margin that still counts as it
+   (tester, Nov 27 2026: a click near Background always went to the partner Pokémon). */
+.prof-stage-slot { pointer-events: none; }
+.prof-stage-slot > *, .prof-stage-slot .prof-plate { pointer-events: auto; }
+.prof-scene-btn::before { content: ""; position: absolute; inset: -10px; }
+/* Platforms are 128x38 with the ellipse's middle 18px above their bottom edge. */
+.prof-plate { position: absolute; left: 50%; bottom: 14px; width: 192px; height: 57px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.prof-trainer-img { position: relative; width: 160px; height: 160px; margin-bottom: 30px; image-rendering: pixelated; }
+/* Feet a bit below the platform's middle (42% up the 57px platform, 14px off the bottom:
+   38px), whatever empty space the sprite has under its feet (--foot, profile.js). */
+.prof-fav-img { position: relative; width: 144px; height: 144px; margin-bottom: calc(38px - var(--foot, .22) * 144px); image-rendering: pixelated; }
+.prof-fav-empty { position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 52px; font-size: calc(var(--text-base) * 3); color: #4a6a80; border: 2px dashed #4a6a80; background: rgba(255, 255, 255, .55); }
+.prof-scene-btn { position: absolute; top: 6px; right: 6px; z-index: 2; font: inherit; font-size: var(--text-base); cursor: pointer; padding: 4px 6px; background: #f4f0e4; color: var(--text-main); border: 2px solid var(--outline); }
+.prof-scene-btn:hover, .prof-scene-btn:focus-visible { background: var(--gold); color: #14110a; }
+.prof-edit { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: var(--text-base); white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis; padding: 3px 6px; background: #f4f0e4; color: var(--text-main); border: 2px solid var(--outline); }
+.prof-stage-slot:hover .prof-edit, .prof-stage-slot:focus-visible .prof-edit { background: var(--gold); color: #14110a; }
+.prof-id { display: grid; gap: 6px; text-align: center; }
+.prof-name { font-size: calc(var(--text-base) * 2); line-height: 1.3; overflow-wrap: anywhere; text-transform: none; }
+.prof-name--guest { color: var(--text-panel-muted); }
+.prof-title { font-size: var(--text-base); color: #7a6400; }
+.prof-rank { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.prof-rank .achx-lv { min-width: 32px; height: 32px; font-size: calc(var(--text-base) * 2); }
+.prof-rank-mid { display: grid; gap: 4px; min-width: 0; }
+.prof-rank-label, .prof-rank-pts { font-size: var(--text-base); }
+.prof-rank-pts { color: var(--text-panel-muted); white-space: nowrap; }
+/* The Ranked rank: label, emblem with LP, the season's best when higher. */
+.prof-ranked { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px; }
+.prof-ranked > small { color: var(--text-panel-muted); font-size: var(--text-sm); }
+.prof-ranked-val { display: inline-flex; align-items: center; font-size: var(--text-base); }
+.prof-ranked-muted { color: var(--text-panel-muted); }
+.prof-ranked-best { color: var(--text-panel-muted); font-size: var(--text-sm); }
+/* 2 x 2 on every screen (tester, Nov 26 2026: on desktop the 4 in a row overlapped, the Achievements count was wider than its quarter). */
+.prof-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.prof-stat { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 6px 4px; background: #e8e4d8; border: 2px solid #b9b4a2; min-width: 0; }
+.prof-stat small { font-size: var(--text-base); color: var(--text-panel-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.prof-stat b { font-weight: normal; font-size: calc(var(--text-base) * 2); line-height: 1.1; }
+.prof-sec { font-size: var(--text-base); color: #7a6400; border-bottom: 2px solid #cfc8b4; padding-bottom: 4px; }
+.prof-regs { display: flex; flex-wrap: wrap; gap: 4px; }
+.prof-reg { font-size: var(--text-base); padding: 4px 6px; border: 2px solid #b9b4a2; background: #e6e3d6; color: var(--text-panel-muted); }
+.prof-reg--won { background: #389838; border-color: var(--outline); color: #fff; }
+.prof-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prof-act { display: inline-flex; justify-content: center; align-items: center; gap: 6px; font-size: var(--text-base); }
+.prof-note { margin: 0; font-size: var(--text-base); line-height: 1.6; color: var(--text-panel-muted); text-transform: none; text-align: center; }
+
+/* ── Pickers ── */
+.game-modal-header .prof-head-back { margin-left: auto; margin-right: -4px; }
+.prof-sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-base); color: #7a6400; }
+.prof-av-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.prof-av { font: inherit; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 4px 4px 6px; background: #f4f0e4; border: 2px solid #b9b4a2; color: var(--text-main); min-width: 0; }
+.prof-av img { width: 80px; height: 80px; image-rendering: pixelated; }
+.prof-av:hover { background: #fffbe8; }
+.prof-av-name { font-size: var(--text-base); line-height: 1.4; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prof-av small { font-size: var(--text-base); min-height: 8px; color: var(--text-panel-muted); }
+.prof-av--on { background: #fff1a8; border-color: var(--outline); box-shadow: 0 0 0 2px var(--gold); }
+.prof-av--on small { color: #7a6400; }
+.prof-av--locked { cursor: default; background: #e6e3d6; }
+.prof-av--locked img { filter: brightness(0); opacity: .3; }
+.prof-av--locked .prof-av-name { color: var(--text-panel-muted); }
+.prof-fav-tools { display: grid; gap: 8px; }
+.prof-search { font: inherit; font-size: var(--text-base); padding: 8px; border: 2px solid var(--outline); background: #fff; color: var(--text-main); width: 100%; box-sizing: border-box; }
+.prof-pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; }
+.prof-pk { font: inherit; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 2px 2px 4px; background: #f4f0e4; border: 2px solid #d8d2c0; color: var(--text-main); min-width: 0; }
+.prof-pk img { width: 64px; height: 64px; image-rendering: pixelated; }
+.prof-pk span { font-size: var(--text-base); line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
+.prof-pk:hover { background: #fffbe8; border-color: #b9b4a2; }
+.prof-pk--on { background: #fff1a8; border-color: var(--outline); box-shadow: 0 0 0 2px var(--gold); }
+
+/* ── Background + platform picker ── */
+.prof-stage-preview { position: sticky; top: -12px; z-index: 3; margin: 0 -2px; padding: 2px; background: #e0dcd0; }
+body.dark-mode .prof-stage-preview { background: #1e1c14; }
+.prof-times { margin-top: -2px; }
+.prof-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.prof-tile { font: inherit; cursor: pointer; display: grid; gap: 4px; padding: 3px 3px 5px; background: #f4f0e4; border: 2px solid #b9b4a2; color: var(--text-main); min-width: 0; text-align: center; }
+.prof-tile:hover { background: #fffbe8; }
+.prof-tile-pic { position: relative; display: block; aspect-ratio: 2 / 1; overflow: hidden; background: #a8d8f0 center bottom / cover no-repeat; image-rendering: pixelated; border: 2px solid var(--outline); }
+.prof-tile-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; image-rendering: pixelated; }
+.prof-tile-plate { position: absolute; left: 50%; bottom: 6px; width: 84%; height: auto; transform: translateX(-50%); image-rendering: pixelated; }
+.prof-tile-name { font-size: var(--text-base); line-height: 1.4; overflow-wrap: anywhere; text-transform: none; }
+.prof-tile--on { background: #fff1a8; border-color: var(--outline); box-shadow: 0 0 0 2px var(--gold); }
+/* Not reached yet on the Trainer Rank track: greyed, with the rank that opens it. */
+.prof-tile--locked { cursor: default; background: #e6e3d6; }
+.prof-tile--locked:hover { background: #e6e3d6; }
+.prof-tile--locked .prof-tile-pic { filter: grayscale(1); opacity: .4; }
+.prof-tile--locked .prof-tile-name { color: var(--text-panel-muted); }
+.prof-tile-lock { font-size: var(--text-base); line-height: 1.3; color: #7a6400; }
+.prof-time--locked { cursor: default; color: var(--text-panel-muted); background: #e6e3d6; }
+.prof-sec--count { display: flex; justify-content: space-between; gap: 8px; }
+
+/* ── Phone menu: profile row on top ── */
+#app-menu-modal .app-menu-modal-item.menu-profile { grid-column: 1 / -1; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left;
+  height: auto; min-height: 64px; line-height: 1.4; padding: 8px 10px; text-transform: none; }
+#app-menu-modal .menu-profile .prof-face { border: 2px solid var(--outline); background: #cfe6f5; box-sizing: content-box; }
+.menu-profile-text { display: grid; gap: 4px; min-width: 0; }
+.menu-profile-text b { font-weight: normal; font-size: var(--text-base); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
+.menu-profile-text small { font-size: var(--text-base); color: var(--text-panel-muted); line-height: 1.4; }
+.menu-profile-go { font-size: var(--text-base); color: #2e6eb5; text-transform: uppercase; }
+
+/* ── Dark mode ── */
+body.dark-mode .prof-card { background: #1e1c14; color: #e8e0c8; border-color: var(--outline); }
+body.dark-mode .prof-edit, body.dark-mode .prof-scene-btn { background: #2a251a; color: #e8e0c8; }
+body.dark-mode .prof-title, body.dark-mode .prof-sec, body.dark-mode .prof-sub-head { color: #d4b850; }
+body.dark-mode .prof-sec { border-color: #4a4438; }
+body.dark-mode .prof-stat, body.dark-mode .prof-reg { background: #2a251a; border-color: #4a4438; }
+body.dark-mode .prof-reg--won { background: #2e7a2e; color: #fff; border-color: var(--outline); }
+body.dark-mode .prof-av, body.dark-mode .prof-pk, body.dark-mode .prof-tile { background: #2a251a; border-color: #4a4438; color: #e8e0c8; }
+body.dark-mode .prof-av--locked { background: #1e1c14; }
+body.dark-mode .prof-av--locked img { filter: brightness(0) invert(1); opacity: .18; }
+body.dark-mode .prof-av--on, body.dark-mode .prof-pk--on, body.dark-mode .prof-tile--on { background: #4a3e10; }
+body.dark-mode .prof-tile--locked, body.dark-mode .prof-tile--locked:hover, body.dark-mode .prof-time--locked { background: #1e1c14; }
+body.dark-mode .prof-tile-lock { color: #d4b850; }
+body.dark-mode .prof-search { background: #2a251a; color: #e8e0c8; }
+body.dark-mode #app-menu-modal .menu-profile .prof-face { background: #1e3346; }
+body.dark-mode .menu-profile-go { color: #7ab8f0; }
+
+@media (max-width: 640px) {
+  .prof-stage { height: 160px; }
+  .prof-plate { width: 128px; height: 38px; bottom: 14px; }
+  .prof-trainer-img { width: 128px; height: 128px; margin-bottom: 24px; }
+  .prof-fav-img { width: 112px; height: 112px; margin-bottom: calc(30px - var(--foot, .22) * 112px); }
+  .prof-fav-empty { margin-bottom: 36px; }
+  .prof-av-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prof-pk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .prof-pk img { width: 56px; height: 56px; }
+  .prof-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+}

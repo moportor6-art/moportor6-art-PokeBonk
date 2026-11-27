@@ -1,0 +1,139 @@
+/* Advent Calendar (test build, app/advent.js): the title card beside Daily Pokésort and
+   the calendar modal. Flat colours, pixel edges, no gradients. */
+:root {
+  --adv-red: #c8322c; --adv-red-dark: #8e1f1b;
+  --adv-green: #2f8a3f;
+  --adv-gold: #f2c230; --adv-gold-dark: #8a6000;
+  --adv-open: #f4f0e4; --adv-open-edge: #b8b0a0;
+  --adv-missed: #d8d2c0;
+  --adv-muted: #6a6250;
+}
+body.dark-mode {
+  --adv-red: #a82824; --adv-red-dark: #5e1412;
+  --adv-green: #276f34;
+  --adv-open: #2c2820; --adv-open-edge: #4a4436;
+  --adv-missed: #3a362c;
+  --adv-muted: #a49c88;
+}
+
+/* ── Title screen card ─────────────────────────────────────────────────────── */
+.title-pokechain-wrap:has(#btn-advent) { gap: 12px; flex-wrap: wrap; }
+.title-advent-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: calc((100% - 36px) / 3); box-sizing: border-box; padding: 12px; cursor: pointer;
+  background: #fbeee8; border: 2px solid var(--adv-red); box-shadow: 4px 4px 0 0 var(--outline);
+  font-family: 'Press Start 2P', monospace; color: var(--adv-red-dark); text-align: center;
+  transition: transform .15s;
+}
+@media (hover: hover) { .title-advent-card:hover { transform: translateY(-2px); } }
+.title-advent-card:focus-visible { outline: 3px solid var(--adv-gold); outline-offset: 2px; }
+body.dark-mode .title-advent-card { background: #2a1416; border-color: #e0504a; color: #ffd8d0; box-shadow: 0 0 14px rgba(224, 80, 74, 0.35), inset 0 0 0 1px #000; }
+.title-advent-icon { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+.title-advent-icon img { max-width: 100%; max-height: 100%; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .25)); }
+.title-advent-name { font-size: 11px; line-height: 1.4; text-transform: uppercase; }
+.title-advent-meta { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.title-advent-day { font-size: 8px; line-height: 1.5; color: var(--adv-green); text-transform: uppercase; }
+body.dark-mode .title-advent-day { color: #7fe08c; }
+.title-advent-status { font-size: 7px; line-height: 1.5; color: var(--adv-red); text-transform: uppercase; }
+body.dark-mode .title-advent-status { color: #ff9a90; }
+.title-advent-card--done .title-advent-day { color: var(--adv-muted); }
+.title-advent-badge { position: absolute; top: -9px; right: -9px; padding: 4px 5px; font-size: 7px; color: #fff; background: var(--adv-green); border: 2px solid var(--outline); }
+
+/* ── The calendar modal ────────────────────────────────────────────────────── */
+.game-modal-box--advent { max-width: 620px; max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)); }
+.game-modal-header--advent { background: var(--adv-red); }
+.game-modal-header--advent .game-modal-title, body.dark-mode .game-modal-header--advent .game-modal-title { color: #fff; }
+.game-modal-header--advent .game-modal-desc { color: #ffd6d0; }
+body.dark-mode .game-modal-header--advent .game-modal-desc { color: #f0b0a8; }
+.adv-body { position: relative; padding: 0 0 14px; }
+
+/* Banner: a snowy pixel night, pines, Delibird, the day and the countdown. */
+.adv-banner { position: relative; height: 120px; overflow: hidden; border-bottom: 2px solid var(--outline); background: #1e2d55; }
+body.dark-mode .adv-banner { background: #141d38; }
+.adv-snow { position: absolute; inset: 0; pointer-events: none; }
+.adv-snow i { position: absolute; width: 3px; height: 3px; background: #fff; opacity: .85; }
+.adv-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: #f2f6ff; box-shadow: 0 -4px 0 0 #f2f6ff; border-top: 4px solid #cddcf2; }
+.adv-pine { position: absolute; bottom: 20px; width: 40px; height: 56px; }
+.adv-pine b { position: absolute; left: 50%; translate: -50% 0; background: #2f6f3c; box-shadow: inset 0 4px 0 0 #f2f6ff; }
+.adv-pine b:nth-child(1) { bottom: 8px; width: 40px; height: 16px; }
+.adv-pine b:nth-child(2) { bottom: 22px; width: 30px; height: 14px; }
+.adv-pine b:nth-child(3) { bottom: 34px; width: 18px; height: 14px; }
+.adv-pine b:nth-child(4) { bottom: 0; width: 8px; height: 10px; background: #5a3a22; box-shadow: none; }
+.adv-pine--far { transform: scale(.7); transform-origin: bottom center; opacity: .8; }
+.adv-banner-mon { position: absolute; left: 70px; bottom: 6px; width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .5)); }
+.adv-banner-text { position: absolute; right: 16px; top: 50%; translate: 0 -50%; text-align: right; display: flex; flex-direction: column; gap: 8px; }
+.adv-banner-day { font-family: 'Press Start 2P', monospace; font-size: 16px; color: #fff; text-shadow: 2px 2px 0 #000; text-transform: uppercase; }
+.adv-banner-next { font-family: 'Press Start 2P', monospace; font-size: 8px; color: #cfe2ff; text-shadow: 1px 1px 0 #000; text-transform: uppercase; }
+
+/* Progress. */
+.adv-progress { display: flex; align-items: center; gap: 10px; padding: 12px 14px 4px; }
+.adv-progress-label { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-main); white-space: nowrap; }
+body.dark-mode .adv-progress-label { color: #e0dcd0; }
+.adv-bar { flex: 1; min-width: 60px; height: 10px; background: var(--adv-open); border: 2px solid var(--outline); }
+.adv-bar > span { display: block; height: 100%; background: var(--adv-green); }
+.adv-bonus { font-size: var(--text-xs); color: var(--adv-muted); }
+
+/* The 24 doors. */
+.adv-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 10px 14px 4px; }
+.adv-door {
+  position: relative; aspect-ratio: 1 / 1; min-width: 0; display: flex; align-items: center; justify-content: center;
+  margin: 0; padding: 0; border: 2px solid var(--outline); box-shadow: 2px 2px 0 0 var(--outline);
+  font-family: 'Press Start 2P', monospace; font-size: 15px; color: #fff; text-shadow: 2px 2px 0 #000;
+}
+button.adv-door { cursor: pointer; }
+button.adv-door:focus-visible { outline: 3px solid var(--adv-red); outline-offset: 2px; }
+.adv-door--red { background: var(--adv-red); }
+.adv-door--green { background: var(--adv-green); }
+.adv-door--red::before, .adv-door--green::before { content: ''; position: absolute; inset: 5px; border: 2px solid rgba(0, 0, 0, .28); }
+.adv-door--red::after, .adv-door--green::after { content: ''; position: absolute; right: 9px; top: 50%; width: 4px; height: 4px; background: var(--adv-gold); box-shadow: 1px 1px 0 #000; }
+.adv-door--today { background: var(--adv-gold); outline: 3px solid var(--adv-gold); outline-offset: 2px; animation: adv-pulse 1.4s steps(2) infinite; }
+.adv-door--today::before { content: ''; position: absolute; inset: 5px; border: 2px solid rgba(0, 0, 0, .25); }
+.adv-door-open { position: absolute; bottom: -2px; left: 50%; translate: -50% 50%; padding: 3px 5px; font-size: 7px; text-shadow: none; background: var(--adv-red); color: #fff; border: 2px solid var(--outline); white-space: nowrap; text-transform: uppercase; }
+@keyframes adv-pulse { 50% { outline-color: #fff6c8; } }
+@media (prefers-reduced-motion: reduce) { .adv-door--today { animation: none; } }
+.adv-door--opened { background: var(--adv-open); border-color: var(--adv-open-edge); box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, .12); flex-direction: column; gap: 2px; text-shadow: none; }
+.adv-door--opened :is(img, .achx-rt-pic) { max-width: 60%; max-height: 60%; }
+.adv-door--opened .adv-door-amt { font-size: 7px; color: var(--adv-muted); }
+.adv-door--opened .adv-door-num { position: absolute; top: 3px; left: 4px; font-size: 7px; color: var(--adv-muted); }
+.adv-door--missed { background: var(--adv-missed); border-style: dashed; box-shadow: none; color: var(--adv-muted); text-shadow: none; flex-direction: column; gap: 4px; }
+.adv-door-late { font-size: 6px; color: var(--adv-red); text-transform: uppercase; }
+body.dark-mode .adv-door-late { color: #ff8a80; }
+.adv-door--eve { background: var(--adv-red); }
+.adv-door--eve::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 10px; translate: -50% 0; background: var(--adv-gold); border-left: 2px solid var(--adv-gold-dark); border-right: 2px solid var(--adv-gold-dark); }
+.adv-door--eve::after { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 10px; translate: 0 -50%; background: var(--adv-gold); border-top: 2px solid var(--adv-gold-dark); border-bottom: 2px solid var(--adv-gold-dark); }
+.adv-door--eve span { position: relative; z-index: 1; }
+
+.adv-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px 0; font-size: var(--text-xs); color: var(--adv-muted); }
+.adv-key { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--outline); vertical-align: -2px; margin-right: 5px; }
+.adv-key--today { background: var(--adv-gold); }
+.adv-key--missed { background: var(--adv-missed); border-style: dashed; }
+.adv-key--locked { background: var(--adv-red); }
+
+/* A door opened: its gift and one Claim button. */
+.adv-reveal { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); }
+.adv-reveal-card { width: min(300px, 86%); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 0 16px; text-align: center; overflow: hidden; background: var(--adv-open); border: 2px solid var(--outline); box-shadow: 4px 4px 0 0 var(--outline); }
+.adv-reveal-top { width: 100%; padding: 10px; background: var(--adv-green); color: #fff; font-family: 'Press Start 2P', monospace; font-size: 10px; text-shadow: 1px 1px 0 #000; border-bottom: 2px solid var(--outline); text-transform: uppercase; }
+.adv-reveal-glow { width: 112px; height: 112px; margin-top: 6px; display: flex; align-items: center; justify-content: center; background: var(--adv-gold); border: 2px solid var(--outline); box-shadow: inset 0 0 0 6px #fff1b0; }
+.adv-reveal-name { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--text-main); }
+body.dark-mode .adv-reveal-name { color: #f0ece0; }
+.adv-reveal-desc { padding: 0 16px; font-size: var(--text-sm); line-height: 1.5; color: var(--adv-muted); }
+.adv-reveal-btn { padding: 10px 18px; cursor: pointer; font-family: 'Press Start 2P', monospace; font-size: 9px; text-transform: uppercase; color: #fff; background: var(--adv-red); border: 2px solid var(--outline); box-shadow: 2px 2px 0 0 var(--outline); }
+.adv-reveal-btn:focus-visible { outline: 3px solid var(--adv-gold); outline-offset: 2px; }
+
+/* Phones (the breakpoint phone.css uses): the card is a row like Pokésort's, 4 doors a row. */
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+  .title-pokechain-wrap:has(#btn-advent) { flex-direction: column; gap: 8px; }
+  .title-advent-card { width: 100%; flex-direction: row; justify-content: space-between; text-align: left; padding: 8px 14px; gap: 10px; }
+  .title-advent-icon { width: 36px; height: 36px; }
+  .title-advent-text { flex: 1; }
+  .title-advent-name { font-size: 10px; }
+  .title-advent-meta { align-items: flex-end; text-align: right; }
+  .title-advent-badge { top: -8px; right: 8px; }
+  .adv-grid { grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 10px 12px 4px; }
+  .adv-banner { height: 96px; }
+  .adv-banner-mon { width: 76px; height: 76px; left: 34px; }
+  .adv-pine--wide { display: none; }
+  .adv-banner-day { font-size: 13px; }
+  .adv-progress { flex-wrap: wrap; }
+  .adv-bonus { width: 100%; }
+}

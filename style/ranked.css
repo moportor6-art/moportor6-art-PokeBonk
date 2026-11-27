@@ -1,0 +1,528 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   Ranked home page + first-visit tutorial (Nov 24 2026), app/ranked-page.js
+   Press Start 2P sizes in multiples of --text-base (8px). Flat colours only.
+   Ranked's colour is the Multiplayer card's purple (#8a5cc8).
+   ════════════════════════════════════════════════════════════════════════════ */
+.rk-icon { image-rendering: pixelated; flex: none; }
+.rk-icon--sm { image-rendering: auto; }
+
+/* On the ranked site the title screen is this page, and the main game's money,
+   unlocks and collections are out of sight (Ranked pays nothing and unlocks
+   nothing). Plain selectors on purpose: the game server reads this stylesheet to
+   know what the player could see (engine/layout.js), and it indexes a rule by the
+   rightmost id or class, so a :not(#id) rule would be filed under the wrong key. */
+body.rk-site .title-hero, body.rk-site .title-mode-cards, body.rk-site .title-pokechain-wrap,
+body.rk-site .title-legal-footer, body.rk-site .title-install-app { display: none !important; }
+body.rk-site #title-screen { overflow-y: auto; }
+/* The nav bar is the main game's, whole (owner, Nov 24 2026): its main-game screens
+   open on the main page (ranked-page.js rankedWireMainNav). Plus an X back to the
+   Pokelike home, on the Ranked page only. */
+#btn-ranked-exit { display: none; }
+body.rk-site #btn-ranked-exit { display: inline-flex; color: #f3f3f7; }
+/* In a run the Home button (red X) already leads out; two X buttons side by side
+   confused testers (Nov 27 2026: "should only be visible outside of a run"). */
+body.rk-site.run-menu-in-run #btn-ranked-exit { display: none; }
+/* Phones' one-row bar (phone.css): the X closes it at the far right, and the icons sit a
+   little closer so the main game's set plus the X still fit next to a 5-digit ₽. */
+@media (max-width: 1023px) {
+  body.rk-site:not(.nav-classic) .map-menu-icons { gap: 2px; }
+  body.rk-site:not(.nav-classic) .map-menu-icons .btn-icon-sm { min-width: 30px; }
+  body.rk-site:not(.nav-classic) .map-menu-icons #btn-ranked-exit { order: 10; }
+}
+#ranked-home { width: 100%; padding: 16px 16px 32px; box-sizing: border-box; }
+
+.rkh { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; color: var(--text-main); text-align: left; }
+.rkh-top { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 4px; }
+/* Back to the Pokelike home, the normal Back button, at the left of the logo row.
+   Centred with `translate`, not `transform`: the button's hover / press styles set
+   `transform` (the lift), which used to REPLACE the centring, so on hover the button
+   dropped half its height out from under the pointer and jumped back ("it runs away
+   from me", tester Nov 26). `translate` and `transform` add up. */
+.rkh-top .rkh-back { position: absolute; left: 0; top: 50%; translate: 0 -50%; margin: 0; }
+.rkh-logo { height: 56px; image-rendering: pixelated; }
+.rkh-tag { font-size: calc(var(--text-base) * 2); color: #fff; background: #8a5cc8; border: 3px solid var(--outline); box-shadow: 3px 3px 0 var(--outline); padding: 8px 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+.rkh-panel { background: #e8e4d8; border: 3px solid var(--outline); box-shadow: 4px 4px 0 rgba(0, 0, 0, .35); }
+.rkh-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #8a5cc8; color: #fff; padding: 12px 14px; border-bottom: 3px solid var(--outline); }
+.rkh-head h2 { margin: 0; font-size: calc(var(--text-base) * 2); line-height: 1.4; text-transform: uppercase; }
+.rkh-head p { margin: 4px 0 0; font-size: var(--text-base); color: #efe6ff; }
+.rkh-body { padding: 12px; display: grid; gap: 12px; }
+
+.rkh-card { background: #f4f0e4; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); padding: 12px; min-width: 0; }
+
+/* Hero: a battle stage (img/stage, the Profile's set) with your trainer on the left
+   and your emblem on the right, then the rank and the Play button. */
+.rkh-hero { background: #f4f0e4; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); display: grid; min-width: 0; }
+.rkh-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; height: 248px; background: #a8d8f0 center bottom / cover no-repeat; image-rendering: pixelated; border-bottom: 2px solid var(--outline); overflow: hidden; }
+.rkh-slot { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.rkh-plate { position: absolute; left: 50%; bottom: 16px; width: 224px; height: 66px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.rkh-trainer { position: relative; width: 176px; height: 176px; margin-bottom: 36px; image-rendering: pixelated; }
+.rkh-emblem { position: relative; width: 144px; height: 144px; margin-bottom: 46px; }
+.rkh-hero-bar { display: grid; grid-template-columns: 1fr minmax(240px, 320px); align-items: center; gap: 16px; padding: 14px 16px; }
+.rkh-hero-rank { display: grid; gap: 8px; min-width: 0; }
+.rkh-hero-name { font-size: var(--text-base); color: var(--text-panel-muted); overflow-wrap: anywhere; }
+.rkh-hero-title { font-size: calc(var(--text-base) * 3); line-height: 1.3; color: #4a2a86; font-weight: normal; }
+.rkh-hero-note { font-size: var(--text-base); line-height: 1.7; color: var(--text-panel-muted); text-transform: none; }
+/* The next rank under yours: its emblem and the LP still missing (Nov 24 2026). */
+.rkh-hero-next { display: flex; align-items: center; gap: 8px; font-size: var(--text-base); color: var(--text-panel-muted); }
+.rkh-hero-next .rk-icon { width: 24px; height: 24px; flex: none; }
+.rkh-login { justify-self: start; }
+.rkh-pips { display: flex; gap: 6px; }
+.rkh-pips i { width: 16px; height: 16px; border: 2px solid var(--outline); background: #fff; }
+.rkh-pips i.on { background: #8a5cc8; }
+.rkh-hero-play { display: grid; gap: 8px; }
+.rkh-play-btn { width: 100%; height: auto; min-height: 64px; line-height: 1.3; font-size: calc(var(--text-base) * 2); padding: 16px 12px; background: #8a5cc8; color: #fff; }
+.rkh-play-btn:hover:not(:disabled) { background: #7a4cb8; }
+.rkh-continue { width: 100%; height: auto; min-height: 36px; line-height: 1.5; }
+.rkh-continue.rkh-confirm { background: #b0302a; color: #fff; }
+
+/* Section heads inside cards */
+.rkh-sec { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--text-base); color: #4a2a86; border-bottom: 2px solid #cfc8b4; padding: 0 2px 6px; margin-bottom: 10px; text-transform: uppercase; }
+.rkh-sec-sub { display: inline-flex; align-items: center; gap: 6px; color: var(--text-panel-muted); }
+.rkh-lock { width: 16px; height: 16px; image-rendering: pixelated; }
+
+/* Mode tabs on top of the hero: Kanto, and Challenge Mode greyed out until it exists. */
+.rkh-main { display: grid; min-width: 0; }
+/* Room around the mode tabs, apart from the stage below (owner, Nov 27 2026; they sat on it as folder tabs). */
+.rkh-modes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px 12px 0; margin-bottom: 10px; position: relative; z-index: 1; }
+.rkh-mode { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-base); line-height: 1.5; padding: 8px 12px; border: 2px solid var(--outline); text-transform: uppercase; }
+.rkh-mode--on { background: #8a5cc8; color: #fff; }
+.rkh-mode--soon { background: #dedad0; border-color: #9c988c; color: #8c887c; }
+.rkh-mode--soon small { font-size: var(--text-base); text-transform: none; }
+.rkh-mode--soon small::before { content: "("; }
+.rkh-mode--soon small::after { content: ")"; }
+.rkh-mode--soon .rkh-lock { opacity: .6; }
+
+/* Leaderboard */
+.rkh-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rkh-row { display: grid; grid-template-columns: 32px 48px 1fr auto; align-items: center; gap: 10px; padding: 4px 8px; background: #fbf8ef; border: 2px solid #d6d0bf; font-size: var(--text-base); }
+.rkh-row--me { background: #fff1a8; border-color: var(--outline); }
+.rkh-pos { text-align: right; color: var(--text-panel-muted); }
+.rkh-av { width: 48px; height: 48px; image-rendering: pixelated; }
+.rkh-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkh-rk { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: #4a2a86; }
+.rkh-empty { font-size: var(--text-base); line-height: 1.7; color: var(--text-panel-muted); margin: 0; text-transform: none; }
+
+/* Tutorial */
+.game-modal-header--ranked { background: #8a5cc8; }
+.rkt { display: grid; gap: 12px; padding: 14px 16px 16px; }
+.rkt-art { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 104px; background: #f4f0e4; border: 2px solid var(--outline); padding: 10px; flex-wrap: wrap; }
+.rkt-art img { image-rendering: pixelated; }
+.rkt-art--vs img { width: 88px; height: 88px; object-fit: contain; }
+#pk-ranked-tutorial .game-modal-box { width: min(440px, calc(100vw - 32px)); height: auto; max-height: calc(100vh - 32px); }
+.rkt-art--vs b, .rkt-art--fair b { font-size: calc(var(--text-base) * 3); color: #8a5cc8; font-weight: normal; }
+.rkt-art--team { gap: 0; }
+.rkt-art--team img { width: 64px; height: 64px; }
+.rkt-art--climb { gap: 18px; }
+.rkt-art--climb .rk-icon { width: 96px; height: 96px; }
+.rkt-arrow { width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; }
+.rkt-arrow--up { border-bottom: 22px solid #3f9b4b; }
+.rkt-arrow--down { border-top: 22px solid #c0392b; }
+.rkt-art--fair .rk-icon { width: 96px; height: 96px; }
+.rkt-title { margin: 0; font-size: calc(var(--text-base) * 2); line-height: 1.4; color: #4a2a86; }
+.rkt-body { margin: 0; font-size: var(--text-base); line-height: 1.9; text-transform: none; color: var(--text-main); }
+.rkt-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rkt-dots { display: flex; gap: 6px; }
+.rkt-dots i { width: 10px; height: 10px; border: 2px solid var(--outline); background: #fff; }
+.rkt-dots i.on { background: #8a5cc8; }
+.rkt-btns { display: flex; gap: 8px; }
+
+/* Phones */
+@media (max-width: 700px) {
+  #ranked-home { padding: 10px 16px 24px; }
+  .rkh-logo { height: 40px; }
+  .rkh-tag { font-size: var(--text-base); padding: 6px 8px; }
+  .rkh-head { flex-wrap: wrap; }
+  .rkh-stage { height: 184px; }
+  .rkh-plate { width: 152px; height: 45px; bottom: 12px; }
+  .rkh-trainer { width: 120px; height: 120px; margin-bottom: 26px; }
+  .rkh-emblem { width: 96px; height: 96px; margin-bottom: 34px; }
+  .rkh-hero-bar { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+  .rkh-hero-title { font-size: calc(var(--text-base) * 2); }
+  .rkh-modes { padding: 0 6px; }
+  .rkh-mode { padding: 6px 8px; }
+  .rkh-mode--soon small { display: none; }
+  .rkt-art--team img { width: 48px; height: 48px; }
+  .rkh-row { grid-template-columns: 24px 28px 1fr auto; gap: 6px; padding: 4px 6px; }
+  .rkh-av { width: 28px; height: 28px; }
+  .rkh-rk span { display: none; }
+}
+
+/* Dark mode */
+body.dark-mode .rkh-panel { background: #24221d; }
+body.dark-mode .rkh-card, body.dark-mode .rkh-hero { background: #2e2b25; color: var(--text); }
+body.dark-mode .rkh-hero-title, body.dark-mode .rkh-sec, body.dark-mode .rkh-rk, body.dark-mode .rkt-title { color: #c9b0f2; }
+/* Play / Continue keep the Multiplayer purple in dark mode too (the game's dark
+   .btn-primary turned them near-black; owner, Nov 24 2026). */
+body.dark-mode .rkh-hero .rkh-play-btn { background: #8a5cc8; color: #fff; }
+body.dark-mode .rkh-hero .rkh-play-btn:hover:not(:disabled) { background: #7a4cb8; }
+body.dark-mode .rkh-row { background: #34312a; border-color: #4a463c; }
+body.dark-mode .rkh-row--me { background: #5a4a10; border-color: var(--outline); }
+body.dark-mode .rkh-mode--soon { background: #2a2824; border-color: #3c3932; color: #77736a; }
+body.dark-mode .rkt-art { background: #2e2b25; }
+
+/* End-of-run screen (game.js showRankedRunEnd) and inline emblems in runs: the
+   trainer-bust emblems replace the ball sprites the old ranks used. */
+.rke-emblems { width: 104px; height: 104px; }
+.rke-emblem img, .rke-emblem .rk-icon { width: 96px; height: 96px; }
+.rk-emblem { gap: 6px; }
+.rk-emblem .rk-icon { width: 24px; height: 24px; }
+.rke-rank { color: #4a2a86; }
+body.dark-mode .rke-rank { color: #c9b0f2; }
+
+/* The end of a ranked run as an animated pop-up window (owner, Nov 24 2026; mockup
+   approved). Stepped motion like the rest of Ranked. The timeline:
+   0.05 s window pops in · 0.3 s header drops · 0.35 s emblem lands · 0.5 s the LP change
+   pops and counts (0.6 s) while the bar fills · 1.3 s a rank change swaps the emblem
+   (promotion: sparks, demotion: a shake first) · 1.4 s rank name, banner · 1.8 s rows
+   slide in · 2.2 s Continue. Header: purple = LP gained, slate = lost, gold = champion. */
+.rke-pop-wrap { justify-content: center; background: rgba(10, 10, 12, 0); animation: rke-dim 0.15s steps(3) forwards; }
+.rke-pop {
+  width: min(92vw, 380px); background: #f4f0e4; color: #303030;
+  border: 3px solid var(--outline); box-shadow: 5px 5px 0 #000;
+  transform-origin: 50% 60%; animation: rke-pop-in 0.36s 0.05s steps(6) both;
+}
+.rke-pop-head {
+  display: flex; align-items: center; justify-content: center; padding: 10px 12px;
+  background: #8a5cc8; color: #fff; border-bottom: 3px solid var(--outline);
+  font-size: var(--text-sm); letter-spacing: 1px; text-transform: uppercase;
+}
+.rke-pop--down .rke-pop-head { background: #4a4458; }
+.rke-pop--champ .rke-pop-head { background: #f2c037; color: #303030; }
+.rke-pop-head span { display: inline-block; animation: rke-drop 0.3s 0.3s steps(3) both; }
+.rke-pop-body { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 20px 6px; }
+.rke-pop .rke-emblems { position: relative; }
+.rke-pop .rke-only img { animation: rke-land 0.5s 0.35s steps(5) both; }
+.rke-pop .rke-reveal .rke-only img { animation: rke-reveal 1.1s 0.35s steps(6) both; }
+.rke-pop .rke-swap .rke-old { animation: rke-land 0.5s 0.35s steps(5) both, rke-out 0.3s 1.3s steps(3) forwards; }
+.rke-pop .rke-swap .rke-new { animation: rke-in 0.4s 1.4s steps(4) both; }
+.rke-pop--down .rke-swap .rke-old { animation: rke-land 0.5s 0.35s steps(5) both, rke-shake 0.3s 1s steps(6), rke-out 0.3s 1.3s steps(3) forwards; }
+.rke-pop .rke-rank { animation: rmo-pop 0.3s 1.4s steps(3) both; }
+.rke-pop .rke-banner { animation: rmo-pop 0.3s 1.6s steps(3) both; }
+.rke-sparks { position: absolute; inset: 0; pointer-events: none; }
+.rke-sparks i {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px;
+  background: #ffd84a; box-shadow: 0 0 0 2px #303030; opacity: 0;
+  animation: rke-spark 0.6s 1.4s steps(6) both;
+}
+.rke-pop--champ .rke-sparks i { animation-delay: 0.6s; }
+.rke-pop .rke-delta { font-size: 28px; animation: rmo-pop 0.25s 0.5s steps(3) both; }
+/* The next rank under the LP bar: its emblem and the LP still missing (Nov 24 2026). */
+.rke-next { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5a5448; }
+.rke-next .rk-icon { width: 24px; height: 24px; }
+.rke-pop .rke-next { animation: rmo-pop 0.25s 1.7s steps(3) both; }
+body.dark-mode .rke-next { color: #b8b2a4; }
+/* The LP change counts from 0. Without @property support it shows the final value. */
+@property --rke-n { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.rke-num { --rke-n: var(--rke-to); counter-reset: rke var(--rke-n); animation: rke-count 0.9s 0.6s steps(15) both; }
+.rke-num::after { content: counter(rke); }
+.rke-num.rke-plus::before { content: "+"; }
+.rke-pop .rke-rows > div { animation: rke-row 0.25s steps(3) both; }
+.rke-pop .rke-rows > div:nth-child(1) { animation-delay: 1.8s; }
+.rke-pop .rke-rows > div:nth-child(2) { animation-delay: 1.9s; }
+.rke-pop .rke-rows > div:nth-child(3) { animation-delay: 2s; }
+.rke-pop .rke-rows > div:nth-child(4) { animation-delay: 2.1s; }
+.rke-pop-foot { display: flex; justify-content: center; padding: 10px 20px 16px; }
+.rke-pop-foot .rmo-go { min-width: 60%; animation: rmo-pop 0.2s 2.2s steps(2) both; }
+@keyframes rke-dim { to { background: rgba(10, 10, 12, 0.8); } }
+@keyframes rke-pop-in { 0% { transform: scale(0.2); } 70% { transform: scale(1.06); } 100% { transform: none; } }
+@keyframes rke-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rke-land { 0% { transform: translateY(-40px) scale(0.6); opacity: 0; } 60% { transform: translateY(4px) scale(1.08); opacity: 1; } 100% { transform: none; } }
+@keyframes rke-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes rke-row { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rke-spark { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes rke-count { from { --rke-n: 0; } to { --rke-n: var(--rke-to); } }
+body.dark-mode .rke-pop { background: #2e2b25; color: #e0dcd0; }
+body.dark-mode .rke-pop .rke-rows { border-top-color: #4a463c; }
+/* The banners keep their own light fill in dark mode, so their text stays dark. */
+body.dark-mode .rke-pop .rke-banner { color: #303030; }
+
+/* Catch screen in a ranked run (owner, Nov 24 2026): the map's opponent right under
+   your team, in the same slots, so a catch can be picked against it. Red edge = the
+   opponent, as on the map. */
+#catch-screen .ranked-catch-foe { display: block; flex: none; height: auto; min-height: 0; align-self: center; width: min(100%, 560px); margin: 10px auto 0; padding: 6px 8px; border-color: #b02818; box-sizing: border-box; }
+.ranked-catch-foe .ror-head { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 4px; font-size: var(--text-xs); min-width: 0; }
+.ranked-catch-foe .ror-trainer { width: 28px; height: 28px; image-rendering: pixelated; transform: scaleX(-1); flex: 0 0 auto; }
+.ranked-catch-foe .ror-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ranked-catch-foe .ror-rank { flex: 0 0 auto; }
+/* Trade screen in a ranked run: the same strip under the list or the offers. */
+#trade-screen .ranked-trade-foe { display: block; flex: none; width: min(100%, 560px); margin: 10px auto 0; padding: 6px 8px; border-color: #b02818; box-sizing: border-box; }
+#trade-team-bar { margin-top: 12px; }
+/* Item, relic and swap screens in a ranked run: the same strip under your team. */
+.screen .ranked-screen-foe { display: block; flex: none; width: min(100%, 560px); margin: 10px auto 0; padding: 6px 8px; border-color: #b02818; box-sizing: border-box; }
+.ranked-catch-foe .ror-team { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.ranked-catch-foe .team-slot { cursor: default; }
+/* The opponent strip, see-through (testers + owner, Nov 27 2026: "enemy team stays the same
+ as before just with the black being transparent"): the same red border and colours, the panel
+ colour at 2/3 so the sky shows through. Your own team bar stays as it was. Plain selectors
+ (the replay's layout engine files rules by their last id/class). */
+body.rk-site .hud-box.ranked-catch-foe,
+body.rk-site .hud-box.ranked-screen-foe,
+body.rk-site .hud-box.ranked-trade-foe { background: #e8e4d8aa; }
+body.rk-site.dark-mode .hud-box.ranked-catch-foe,
+body.rk-site.dark-mode .hud-box.ranked-screen-foe,
+body.rk-site.dark-mode .hud-box.ranked-trade-foe { background: #252118aa; }
+.ranked-catch-foe .team-sprite { width: 48px; height: 48px; image-rendering: pixelated; }
+.ranked-catch-foe .team-slot-name { font-size: var(--text-xs); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 768px) {
+  /* Phones: straight under the team dock, above Skip; compact like the dock. */
+  #catch-screen .ranked-catch-foe { order: 9; width: 100%; margin: 0; padding: 3px 4px; flex: none; }
+  .ranked-catch-foe .ror-head { margin-bottom: 2px; }
+  .ranked-catch-foe .ror-trainer { width: 22px; height: 22px; }
+  .ranked-catch-foe .ror-team { flex-wrap: nowrap; gap: 3px; }
+  .ranked-catch-foe .ror-team .team-slot { flex: 1; width: auto; min-width: 0; }
+  .ranked-catch-foe .team-sprite { width: 30px; height: 30px; }
+  .ranked-catch-foe .team-slot-name { display: none; }
+  /* Trade: the team bar and the strip sit above Decline (order 9). */
+  #trade-screen .ranked-trade-foe, #trade-team-bar { order: 8; width: 100%; margin: 4px 0 0; padding: 3px 4px; flex: none; }
+  /* Item, relic and swap screens: between your team and the way out. */
+  #ranked-screen-foe { order: 9; flex: 0 0 auto; width: 100%; margin: 4px 0 0; padding: 3px 4px; }
+  #passive-screen #ranked-screen-foe { grid-column: 1 / -1; grid-row: 9; margin: 0 0 5px; }
+  #passive-screen:has(#ranked-screen-foe) #passive-choices:not(.is-replace-grid) .choice-skip-row { grid-row: 10; }
+}
+
+/* ── Versus intro (game.js openRankedMatchOverlay, Nov 24 2026 redesign) ──────
+   Each half is that player's profile stage, trainer + top Pokémon on its platforms,
+   a light diagonal seam, VS on it, a name tag per side. Stepped motion: your half's
+   pieces slide in, theirs slide in once found, VS slams, the tags pop. */
+.rvs { position: relative; width: min(100%, 900px); aspect-ratio: 900 / 260; overflow: hidden; border: 3px solid #f0ece0; box-shadow: 4px 4px 0 #000; background: #2a2820; animation: rmo-band-in 0.3s steps(3) both; }
+.rvs-half { position: absolute; inset: 0; background-size: auto 100%; background-repeat: repeat-x; image-rendering: pixelated; }
+.rvs-half--me { clip-path: polygon(0 0, 55% 0, 45% 100%, 0 100%); background-position: left center; }
+.rvs-half--foe { clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%); background-position: right center; }
+.rvs-half--wait { background: #3a3a3a; }
+.rmo-state-fail .rvs-half--wait { background: #2a2a2a; }
+.rvs-seam { position: absolute; inset: 0; z-index: 1; background: #f8f4e8; clip-path: polygon(54.4% 0, 55.6% 0, 45.6% 100%, 44.4% 100%); }
+.rvs-foe { position: absolute; inset: 0; }
+.rvs-slot { position: absolute; bottom: 21%; z-index: 2; width: 17%; aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; }
+.rvs-plate { position: absolute; bottom: 0; left: 50%; width: 112%; transform: translate(-50%, 34%); image-rendering: pixelated; }
+.rvs-tr { position: relative; width: 100%; image-rendering: pixelated; }
+/* Feet just below the platform's middle, like the trainers (owner, Nov 27 2026: "flying in the air sometimes"):
+   --foot = the sprite's empty share below its feet (game.js rankedFootStyle); the picture is 92% of the slot wide and
+   square, and a % margin is a share of the slot's width. */
+.rvs-pk { position: relative; width: 92%; margin-bottom: calc(4% - var(--foot, 0.22) * 92%); image-rendering: pixelated; }
+.rvs-slot--me-tr { left: 6%; }
+.rvs-slot--me-pk { left: 25%; width: 15%; }
+.rvs-slot--foe-pk { right: 25%; width: 15%; }
+.rvs-slot--foe-tr { right: 6%; }
+.rvs-slot--me-pk .rvs-pk, .rvs-slot--foe-tr .rvs-tr { transform: scaleX(-1); }
+.rvs-slot--me-tr, .rvs-slot--me-pk { animation: rmo-in-left 0.4s steps(4) both; }
+.rvs-slot--foe-tr, .rvs-slot--foe-pk { animation: rvs-in-right 0.4s 0.15s steps(4) both; }
+.rvs-center { position: absolute; left: 50%; top: 40%; z-index: 3; transform: translate(-50%, -50%); display: flex; justify-content: center; }
+.rvs-center .rmo-vs { font-size: clamp(34px, 7vw, 64px); }
+.rvs-tag { position: absolute; bottom: 5%; z-index: 4; display: flex; align-items: stretch; background: #f4f0e4; color: var(--ink); border: 2px solid var(--outline); box-shadow: 3px 3px 0 #000; font-size: clamp(9px, 1.5vw, 13px); animation: rmo-pop 0.3s 0.5s steps(3) both; }
+.rvs-tag--me { left: 3%; }
+.rvs-tag--foe { right: 3%; }
+.rvs-who { display: flex; align-items: center; padding: 0 10px; border-right: 2px solid var(--outline); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+.rvs-rank { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 10px 4px 8px; line-height: 1.3; }
+.rvs-rank-row { display: flex; align-items: center; gap: 6px; }
+.rvs-rank-row .rk-icon { width: clamp(20px, 3.2vw, 30px); height: auto; }
+.rvs-rank b { font-weight: normal; text-transform: uppercase; }
+.rvs-rank small { font-size: 0.8em; color: #6a6458; text-transform: uppercase; }
+.rvs-tag--me .rvs-rank b { color: #1d4fb0; }
+.rvs-tag--foe .rvs-rank b { color: #b02818; }
+@keyframes rvs-in-right { from { transform: translateX(320px); } to { transform: none; } }
+/* Phones on their side (phone.css's landscape block): a row of its own under the
+   team and the way out. */
+@media (max-height: 500px) and (pointer: coarse) {
+  #ranked-screen-foe { width: 100%; margin: 4px 0 0; padding: 3px 4px; box-sizing: border-box; }
+  #item-screen #ranked-screen-foe { order: 11; flex: 0 0 100%; }
+  #passive-screen #ranked-screen-foe { grid-column: 1 / -1; grid-row: 9; }
+  #swap-screen #ranked-screen-foe { grid-column: 1 / -1; grid-row: 4; }
+  #ranked-screen-foe .ror-team { flex-wrap: nowrap; gap: 3px; }
+  #ranked-screen-foe .team-sprite { width: 30px; height: 30px; }
+  #ranked-screen-foe .team-slot-name { display: none; }
+}
+@media (max-width: 600px) {
+  .rvs { aspect-ratio: 390 / 190; }
+  .rvs-slot { width: 22%; bottom: 27%; }
+  .rvs-slot--me-tr { left: 2%; }
+  .rvs-slot--me-pk { left: 23%; width: 19%; }
+  .rvs-slot--foe-pk { right: 23%; width: 19%; }
+  .rvs-slot--foe-tr { right: 2%; }
+  .rvs-tag { bottom: 4%; }
+  .rvs-tag--me { left: 2%; }
+  .rvs-tag--foe { right: 2%; }
+  .rvs-who { padding: 0 6px; }
+  .rvs-rank { padding: 3px 6px; }
+  .rvs-tag--foe .rvs-who { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rvs, .rvs-slot--me-tr, .rvs-slot--me-pk, .rvs-slot--foe-tr, .rvs-slot--foe-pk, .rvs-tag { animation: none; }
+}
+
+/* End-of-run pop-up during placement (Nov 24 2026): your trainer on your profile
+   platform instead of the grey "?", a provisional rank, a line on how LP works. */
+.rke-me { position: relative; width: 150px; height: 112px; display: flex; justify-content: center; align-items: flex-end; }
+.rke-me-plate { position: absolute; bottom: 0; left: 50%; width: 140px; transform: translateX(-50%); image-rendering: pixelated; }
+.rke-me-tr { position: relative; width: 96px; height: 96px; margin-bottom: 6px; image-rendering: pixelated; }
+.rke-pop .rke-me { animation: rke-land 0.5s 0.35s steps(5) both; }
+.rke-prov { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.rke-prov small { font-size: 10px; color: #6a6458; text-transform: uppercase; letter-spacing: 1px; }
+.rke-prov .rk-icon { width: 24px; height: 24px; }
+.rke-prov b { font-weight: normal; color: #4a2a86; }
+.rke-pop .rke-prov { animation: rmo-pop 0.3s 1.4s steps(3) both; }
+.rke-help { margin: 2px auto 0; max-width: 30ch; font-size: 10px; line-height: 1.6; color: #6a6458; text-align: center; }
+.rke-pop .rke-help { animation: rke-row 0.25s 2.1s steps(3) both; }
+body.dark-mode .rke-prov small, body.dark-mode .rke-help { color: #b8b2a4; }
+body.dark-mode .rke-prov b { color: #c9b0f2; }
+
+/* The opponent card's team (game.js rankedFoeCard, Nov 24 2026): two columns that fill
+   the card's own width (set by its label and name) without widening it. */
+.rfc .rfc-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; contain: inline-size; margin-top: 6px; }
+.rfc-mon { display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: var(--text-xs); }
+.rfc-mon-art { position: relative; width: 100%; max-width: 72px; aspect-ratio: 1; }
+.rfc-mon-art > img { width: 100%; height: 100%; image-rendering: pixelated; }
+.rfc-mon-item { position: absolute; right: 0; bottom: 2px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; background: #f0ece0; border: 2px solid var(--outline); }
+.rfc-mon-item img { width: 18px; height: 18px; image-rendering: pixelated; }
+.rfc-mon .rmo-hp { width: 80%; }
+.rkh-hero-prov small { font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ── Leaderboard card tabs: Top 10 | Ranks | History (owner, Nov 26 2026) ── */
+.rkh-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
+.rkh-tab { font: inherit; font-size: var(--text-base); line-height: 1.5; cursor: pointer; padding: 6px 4px; border: 2px solid var(--outline); background: #efe9da; color: #4a2a86; text-transform: uppercase; overflow-wrap: anywhere; }
+.rkh-tab:hover { background: #f6f0e0; }
+.rkh-tab--on, .rkh-tab--on:hover { background: #8a5cc8; color: #fff; }
+.rkh-note { font-size: var(--text-base); line-height: 1.7; color: var(--text-panel-muted); margin: 0 0 10px; text-transform: none; }
+/* Ranks */
+.rkh-ladder { gap: 4px; }
+.rkh-tier { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 8px; background: #fbf8ef; border: 2px solid #d6d0bf; font-size: var(--text-base); }
+.rkh-tier .rk-icon, .rkh-tier img { width: 48px; height: 48px; }
+.rkh-tier-main { display: grid; gap: 4px; min-width: 0; }
+.rkh-tier-main b { font-weight: normal; color: #4a2a86; text-transform: uppercase; }
+.rkh-tier-you { color: var(--text-main); overflow-wrap: anywhere; }
+.rkh-tier-divs { color: var(--text-panel-muted); white-space: nowrap; }
+/* History */
+.rkh-runs { display: grid; gap: 4px; }
+.rkh-run { background: #fbf8ef; border: 2px solid #d6d0bf; }
+.rkh-run[open] { border-color: var(--outline); }
+.rkh-run-sum { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px; cursor: pointer; list-style: none; font-size: var(--text-base); }
+.rkh-run-sum::-webkit-details-marker { display: none; }
+.rkh-run-sum .rk-icon, .rkh-run-unknown { width: 32px; height: 32px; }
+.rkh-run-main { display: grid; gap: 4px; min-width: 0; }
+.rkh-run-main b { font-weight: normal; }
+.rkh-run-main small { font-size: var(--text-base); color: var(--text-panel-muted); }
+.rkh-run-badges { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+.rkh-badge { width: 16px; height: 16px; display: inline-grid; place-items: center; }
+.rkh-badge .rk-icon { width: 16px; height: 16px; }
+.rkh-badge--off { filter: grayscale(1); opacity: .3; }
+.rkh-run-lp { white-space: nowrap; color: var(--text-panel-muted); }
+.rkh-run-lp--up { color: #2e7a2e; }
+.rkh-run-lp--down { color: #b03030; }
+.rkh-fights { list-style: none; margin: 0; padding: 0 8px 8px; display: grid; gap: 4px; }
+.rkh-fight { display: grid; grid-template-columns: 20px auto 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 6px; background: #efe9da; border: 2px solid #d6d0bf; font-size: var(--text-base); }
+.rkh-fight .rkh-badge, .rkh-fight .rkh-badge .rk-icon { width: 20px; height: 20px; }
+.rkh-fight-gym { white-space: nowrap; color: var(--text-panel-muted); }
+.rkh-fight-av { width: 32px; height: 32px; image-rendering: pixelated; }
+.rkh-fight-res { white-space: nowrap; }
+.rkh-fight-res--won { color: #2e7a2e; }
+.rkh-fight-res--lost { color: #b03030; }
+.rkh-muted { color: var(--text-panel-muted); }
+@media (max-width: 640px) {
+  .rkh-tab { padding: 6px 2px; }
+  .rkh-tier { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 6px; padding: 4px 6px; }
+  .rkh-tier .rk-icon, .rkh-tier img { width: 32px; height: 32px; }
+  .rkh-run-sum { gap: 6px; padding: 6px; }
+  .rkh-fight { grid-template-columns: 20px auto 24px minmax(0, 1fr) auto; gap: 6px; }
+  .rkh-fight-av { width: 24px; height: 24px; }
+}
+body.dark-mode .rkh-tab { background: #2a251a; color: #c9b0f2; }
+body.dark-mode .rkh-tab--on { background: #8a5cc8; color: #fff; }
+body.dark-mode .rkh-tier, body.dark-mode .rkh-run { background: #34312a; border-color: #4a463c; }
+body.dark-mode .rkh-tier.rkh-row--me { background: #5a4a10; border-color: var(--outline); }
+body.dark-mode .rkh-tier-main b { color: #c9b0f2; }
+body.dark-mode .rkh-run[open] { border-color: #8a8070; }
+body.dark-mode .rkh-fight { background: #2a2824; border-color: #4a463c; }
+body.dark-mode .rkh-run-lp--up, body.dark-mode .rkh-fight-res--won { color: #7ad07a; }
+body.dark-mode .rkh-run-lp--down, body.dark-mode .rkh-fight-res--lost { color: #f08080; }
+/* One set of columns for every fight of a run, so "Champion" (wider than "Gym 1")
+   does not push its row's trainer out of line. */
+@supports (grid-template-columns: subgrid) {
+  /* The row's own side padding would eat into the edge columns: it lives in the columns instead. */
+  .rkh-fights { grid-template-columns: 26px max-content 32px minmax(0, 1fr) max-content; column-gap: 8px; }
+  .rkh-fight { grid-column: 1 / -1; grid-template-columns: subgrid; padding: 2px 0; }
+  .rkh-fight > :first-child { justify-self: end; }
+  .rkh-fight-res { padding-right: 6px; }
+  @media (max-width: 640px) { .rkh-fights { grid-template-columns: 26px max-content 24px minmax(0, 1fr) max-content; column-gap: 6px; } }
+}
+
+/* The map's opponent panel (owner, Nov 26 2026): the opponent's Pokémon exactly like your
+   team on the left (team-bar slots: 40px sprite, name, level, HP bar, held item), 2 wide x 3 high. */
+.rfc .rfc-team--slots { grid-template-columns: repeat(2, 64px); justify-content: center; gap: 8px 10px; }
+.rfc-team--slots .team-slot, .rfc-team--slots .team-slot-item { cursor: default; }
+
+/* A main-game screen opened over the Ranked page (ranked-page.js rankedOpenInPlace, owner
+   Nov 26 2026: opening the Achievements and the rest threw you out of Ranked). The main
+   page loads in a full-screen frame; until its screen is up, a dimmed "Loading..." shows. */
+.rk-embed { position: fixed; inset: 0; z-index: 5000; }
+.rk-embed-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; pointer-events: none; }
+.rk-embed--open .rk-embed-frame { opacity: 1; pointer-events: auto; }
+.rk-embed-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: var(--modal-backdrop); }
+.rk-embed-msg { background: var(--bg-card); color: var(--text-main); border: 2px solid var(--outline); padding: 10px 16px; text-align: center; max-width: 340px; animation: rk-embed-late 0s 400ms both; }
+/* "Loading..." only when it takes a while: most opens are quicker than that. */
+@keyframes rk-embed-late { from { visibility: hidden; } to { visibility: visible; } }
+.rk-embed-close { position: absolute; top: calc(12px + var(--safe-top, 0px)); right: calc(12px + var(--safe-right, 0px)); animation: rk-embed-late 0s 1500ms both; }
+/* (the X only shows when loading takes over 1.5 s: it sat where the Pokédex then
+   appears, a second X next to its own; testers, Nov 27 2026) */
+.rk-embed--open .rk-embed-wait, .rk-embed--open .rk-embed-close { display: none; }
+/* The main page inside that frame: only the screen it opened (its window), the Ranked
+   page showing through everywhere else. Set by index.html's head script. */
+html.pk-embed, html.pk-embed body { background: transparent !important; }
+html.pk-embed body::before { display: none !important; }
+html.pk-embed body > .screen, html.pk-embed #run-menu-toggle, html.pk-embed #run-menu-bar, html.pk-embed .map-menu-icons,
+html.pk-embed #fuse-corner-ad, html.pk-embed #ad-foot-strip, html.pk-embed #poke-maint-overlay { display: none !important; }
+
+/* Season rewards track on the Ranked home (ranked-rewards.js, owner Nov 27 2026; mockup
+   https://claude.ai/artifact/5MpPGQikvjZTufbQA7uMye). Browser-only, in .rks-slot. */
+.rks-slot:empty { display: none; }
+.rks { background: #f4f0e4; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); padding: 12px; display: grid; gap: 10px; min-width: 0; margin-top: 14px; color: var(--ink); }
+.rks-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.rks-head b { font-size: calc(var(--text-base) * 1.3); color: #4a2a86; font-weight: normal; text-transform: uppercase; letter-spacing: 1px; }
+.rks-head span { font-size: var(--text-xs); color: var(--text-panel-muted); }
+.rks-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.rks-step { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; gap: 6px; padding: 10px 6px 8px; background: #e8e4d8; border: 2px solid var(--outline); text-align: center; min-width: 0; }
+.rks-medal { width: 44px; height: 44px; image-rendering: pixelated; }
+.rks-tier { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 1px; color: var(--ink); }
+.rks-gifts { display: grid; gap: 4px; justify-items: center; align-content: start; font-size: var(--text-xs); color: var(--ink); }
+.rks-gift { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rks-gift--text { white-space: normal; line-height: 1.4; }
+.rks-gift img { width: 22px; height: 22px; image-rendering: pixelated; }
+.rks-gift .rks-plate { width: 64px; height: 19px; }
+.rks-gift--mon img { width: 72px; height: 72px; margin: -10px 0; }
+.rks-pd { color: #8a6a00; }
+.rks-state { font-size: var(--text-xs); color: var(--text-panel-muted); line-height: 1.4; }
+.rks-step--done { background: #dcd8cc; }
+.rks-step--done .rks-medal, .rks-step--done .rks-gifts { opacity: .55; }
+.rks-step--done .rks-state { color: #2f7a2f; }
+.rks-step--ready { background: #fff6d0; border-color: #b8860b; box-shadow: 0 0 0 2px #f8d050; }
+.rks-step--ready .rks-claim { padding: 6px 10px; font-size: var(--text-xs); }
+.rks-step--locked .rks-medal { opacity: .6; }
+.rks-step--next { border-color: #4a2a86; }
+.rks-step--next .rks-state { color: #4a2a86; }
+.rks-step--champ { background: #2a2540; border-color: #000; }
+.rks-step--champ .rks-tier, .rks-step--champ .rks-gifts, .rks-step--champ .rks-state { color: #f0e8ff; }
+.rks-foot { margin: 0; font-size: var(--text-xs); color: var(--text-panel-muted); line-height: 1.5; }
+@media (max-width: 768px) { .rks-track { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The claim window (main site, opened over the Ranked page). */
+.rks-claim-body { display: grid; gap: 12px; padding: 16px; color: var(--text-main); }
+.rks-claim-msg { margin: 0; line-height: 1.6; }
+.rks-claim-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rks-claim-row { display: grid; grid-template-columns: 40px minmax(72px, auto) minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px; background: #f4f0e4; border: 2px solid var(--outline); color: #2a2620; }
+.rks-claim-row .rks-gifts { color: #2a2620; }
+.rks-claim-tier { text-transform: uppercase; letter-spacing: 1px; font-size: var(--text-xs); }
+.rks-gifts--row { display: flex; flex-wrap: wrap; justify-items: start; gap: 6px 12px; align-items: center; }
+.rks-claim-note { margin: 0; font-size: var(--text-xs); color: var(--text-panel-muted); }
+/* Dark mode for the season track and the claim window (owner, Nov 27 2026: "the
+   rewards are still always light mode"); same browns as the Ranked home cards. */
+body.dark-mode .rks { background: #2e2b25; color: var(--text); }
+body.dark-mode .rks-head b { color: #c9b0f2; }
+body.dark-mode .rks-step { background: #34312a; border-color: #4a463c; }
+body.dark-mode .rks-tier, body.dark-mode .rks-gifts { color: var(--text); }
+body.dark-mode .rks-pd { color: #e8c25a; }
+body.dark-mode .rks-step--done { background: #2a2824; }
+body.dark-mode .rks-step--done .rks-state { color: #7cc47c; }
+body.dark-mode .rks-step--ready { background: #4a3d12; border-color: #b8860b; box-shadow: 0 0 0 2px #8a6a00; }
+body.dark-mode .rks-step--next { border-color: #8a5cc8; }
+body.dark-mode .rks-step--next .rks-state { color: #c9b0f2; }
+body.dark-mode .rks-step--champ { background: #1e1a30; border-color: #000; }
+body.dark-mode .rks-claim-row { background: #34312a; border-color: #4a463c; color: var(--text); }
+body.dark-mode .rks-claim-row .rks-gifts { color: var(--text); }

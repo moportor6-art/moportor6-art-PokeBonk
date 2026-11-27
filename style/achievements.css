@@ -1,0 +1,387 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   Achievements hub (Nov 2026 rework), app/achievements.js
+   Press Start 2P is drawn for 8px: every text here is 8px or a multiple of it, so
+   no glyph is squeezed (at 6px B read as D). Flat colours, no gradients.
+   ════════════════════════════════════════════════════════════════════════════ */
+#achievements-modal .game-modal-body,
+#region-challenges-modal .game-modal-body { padding: 10px 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.achx-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: var(--text-base); color: #7a6400; border-bottom: 2px solid #cfc8b4; padding: 6px 2px 4px; margin-top: 4px; }
+.achx-note, .achx-empty { font-size: var(--text-base); line-height: 1.7; color: var(--text-panel-muted); margin: 0; text-transform: none; }
+.achx-bar { display: block; position: relative; height: 12px; background: #d8d4c8; border: 2px solid var(--outline); }
+.achx-bar i { position: absolute; inset: 0 auto 0 0; background: #389838; transition: width .9s steps(12); }
+.achx-bar--sm { height: 8px; }
+.achx-bar--sm i { background: #d4a800; }
+.achx-lv { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; font-size: calc(var(--text-base) * 2); background: var(--gold); color: #14110a; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); }
+
+.achx-rank { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: #f4f0e4; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); padding: 10px 12px; }
+.achx-rank-mid { display: grid; gap: 6px; min-width: 0; }
+.achx-rank-title { font-size: var(--text-base); line-height: 1.5; }
+.achx-rank-pts { font-size: var(--text-base); text-align: right; white-space: nowrap; display: grid; gap: 4px; }
+.achx-rank-pts small { font-size: var(--text-base); color: var(--text-panel-muted); text-transform: none; }
+
+.achx-money { color: #2a7a2a; }
+
+
+.achx-tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: -10px; z-index: 3; background: #e8e4d8; padding: 6px 0; margin: 0 -2px; }
+.achx-tab { font: inherit; font-size: var(--text-base); cursor: pointer; padding: 6px 10px; border: 2px solid var(--outline); background: #efe9da; color: #7a6400; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.achx-tab span { color: var(--text-panel-muted); }
+.achx-tab--on { background: var(--gold); color: #14110a; }
+.achx-tab--on span { color: #14110a; }
+.achx-panel { display: flex; flex-direction: column; gap: 8px; }
+.achx-panel--hidden { display: none; }
+
+.achx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.achx-grid--wide { grid-template-columns: 1fr; }
+.achx-card { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; background: #f4f0e4; border: 2px solid #b9b4a2; padding: 10px; color: var(--text-main); }
+.achx-card--complete { background: #d4ecc9; border-color: #389838; }
+.achx-card--flash { outline: 3px solid var(--gold); outline-offset: 1px; }
+.achx-card--steps.achx-card--journey { grid-template-columns: 1fr; }
+.achx-card-icon { width: 40px; height: 40px; display: grid; place-items: center; }
+.achx-card-icon .ach-sprite { width: 40px; height: 40px; }
+.achx-card--none .achx-card-icon { opacity: .55; }
+.achx-card-main { display: grid; gap: 6px; min-width: 0; }
+.achx-card-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.achx-card-name { font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
+.achx-card-meta { font-size: var(--text-base); white-space: nowrap; color: #2a7a2a; }
+.achx-card--none .achx-card-meta { color: var(--text-panel-muted); }
+.achx-card-sub { font-size: var(--text-base); color: #7a6400; text-transform: none; }
+.achx-desc { font-size: var(--text-base); line-height: 1.7; color: var(--text-panel-muted); text-transform: none; }
+.achx-prog { color: #7a6400; white-space: nowrap; }
+
+.achx-pips { display: flex; flex-wrap: wrap; gap: 4px; }
+.achx-pip { font: inherit; font-size: var(--text-base); cursor: pointer; padding: 3px 6px; border: 2px solid var(--outline); background: #fff; color: var(--text-panel-muted); }
+.achx-pip--part { background: #fff1a8; color: #4a3c00; }
+.achx-pip--done { background: #389838; color: #fff; }
+.achx-pip--focus { box-shadow: 0 0 0 2px var(--gold); }
+
+.achx-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.achx-step { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 4px; border: 2px solid var(--outline); background: #e6e3d6; color: var(--text-panel-muted); font-size: var(--text-base); line-height: 1.4; text-align: center; overflow-wrap: break-word; word-break: normal; min-width: 0; }
+.achx-step .ach-sprite { width: 32px; height: 32px; }
+.achx-step--pk .ach-sprite { width: 48px; height: 48px; margin: -8px 0 -6px; }
+.achx-step--done { background: #389838; color: #fff; }
+.achx-step--part { background: #fff1a8; color: #4a3c00; }
+.achx-step:not(.achx-step--done):not(.achx-step--part) .ach-sprite { opacity: .5; }
+
+/* Run goals: map HUD (desktop rows, phone icons; see the phone block below) */
+
+/* Goal picker */
+.achx-warn .equip-item-desc { text-transform: none; line-height: 1.7; }
+.achx-warn .equip-item-icon .ach-sprite { width: 32px; height: 32px; }
+
+/* Unlock banner */
+.achx-banner { position: fixed; z-index: 9500; left: 50%; top: calc(var(--safe-top) + 12px); transform: translate(-50%, -140%); transition: transform .3s steps(6);
+  width: min(460px, calc(100vw - 24px)); display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: center; padding: 12px 14px 10px; cursor: pointer;
+  background: #f4f0e4; color: var(--ink); border: 3px solid var(--outline); box-shadow: 4px 4px 0 var(--outline); }
+.achx-banner--in { transform: translate(-50%, 0); }
+.achx-banner-icon { width: 56px; height: 56px; display: grid; place-items: center; }
+.achx-banner-icon .ach-sprite { width: 48px; height: 48px; }
+.achx-banner-text { display: grid; gap: 6px; min-width: 0; }
+.achx-banner-kicker { font-size: var(--text-base); color: #2a7a2a; }
+.achx-banner-name { font-size: calc(var(--text-base) * 2); line-height: 1.25; overflow-wrap: anywhere; }
+.achx-banner-more { font-size: var(--text-base); color: var(--text-panel-muted); }
+.achx-banner-gain { display: flex; flex-wrap: wrap; gap: 12px; font-size: var(--text-base); }
+.achx-rankup { background: var(--gold); color: #14110a; padding: 0 4px; }
+.achx-banner-bar { grid-column: 1 / -1; position: relative; height: 10px; border: 2px solid var(--outline); background: #d8d4c8; margin-top: 4px; }
+.achx-banner-bar i { position: absolute; inset: 0 auto 0 0; background: #389838; transition: width 1.1s steps(14); }
+
+/* Win-screen recap */
+.achx-recap { width: min(460px, 100%); margin: 10px auto 0; background: #f4f0e4; color: var(--ink); border: 2px solid var(--outline); box-shadow: 3px 3px 0 var(--outline); padding: 10px 12px; display: grid; gap: 6px; text-align: left; }
+.achx-recap-head { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-base); color: #2a7a2a; border-bottom: 2px solid #cfc8b4; padding-bottom: 4px; }
+.achx-recap-row { display: grid; grid-template-columns: 32px 1fr auto; gap: 8px; align-items: center; }
+.achx-recap-row--missed { opacity: .6; }
+.achx-recap-icon .ach-sprite { width: 32px; height: 32px; }
+.achx-recap-name { display: grid; gap: 2px; min-width: 0; }
+.achx-recap-name b { font-weight: normal; font-size: var(--text-base); line-height: 1.5; }
+.achx-recap-name small, .achx-recap-gain small { font-size: var(--text-base); color: var(--text-panel-muted); text-transform: none; }
+.achx-recap-gain { display: grid; justify-items: end; gap: 2px; font-size: var(--text-base); color: #2a7a2a; white-space: nowrap; }
+.achx-rankline { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: center; margin-top: 4px; font-size: var(--text-base); }
+.achx-rankline .achx-lv { min-width: 32px; height: 32px; font-size: var(--text-base); }
+
+@media (max-width: 640px) {
+  .achx-grid { grid-template-columns: 1fr; }
+  .achx-rank { grid-template-columns: auto 1fr; }
+  .achx-rank-pts { grid-column: 1 / -1; text-align: left; display: flex; gap: 8px; }
+  .achx-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Phone map strip: goals shrink to icons with a status edge; a tap opens the list. */
+
+/* Dark mode */
+body.dark-mode .achx-sec { color: #d4b850; border-color: #4a4438; }
+body.dark-mode .achx-rank, body.dark-mode .achx-card, body.dark-mode .achx-pick, body.dark-mode .achx-recap { background: #1e1c14; border-color: #4a4438; }
+body.dark-mode .achx-rank { border-color: var(--outline); }
+body.dark-mode .achx-card--complete, body.dark-mode .achx-pick--on { background: #243824; border-color: #58a858; }
+body.dark-mode .achx-tabs { background: #252118; }
+body.dark-mode .achx-tab { background: #2a251a; color: #d4b850; }
+body.dark-mode .achx-tab--on { background: var(--gold); color: #14110a; }
+body.dark-mode .achx-pip { background: #2a251a; color: #a89c88; }
+body.dark-mode .achx-pip--part { background: #5a4c10; color: #fff1a8; }
+body.dark-mode .achx-pip--done { background: #389838; color: #fff; }
+body.dark-mode .achx-step { background: #2a251a; color: #a89c88; }
+body.dark-mode .achx-step--done { background: #2e7a2e; color: #fff; }
+body.dark-mode .achx-step--part { background: #5a4c10; color: #fff1a8; }
+body.dark-mode .achx-bar, body.dark-mode .achx-banner-bar { background: #3a3428; }
+body.dark-mode .achx-card-meta, body.dark-mode .achx-money, body.dark-mode .achx-recap-head, body.dark-mode .achx-recap-gain { color: #7ad07a; }
+body.dark-mode .achx-card-sub, body.dark-mode .achx-prog, body.dark-mode .achx-picker-count { color: #d4b850; }
+body.dark-mode .achx-banner { background: #252118; color: #e0dcd0; }
+body.dark-mode .achx-banner-kicker { color: #7ad07a; }
+body.dark-mode .achx-recap { color: #e0dcd0; }
+body.dark-mode .achx-pick-box { background: #2a251a; }
+
+/* Run buttons (start the run an achievement needs) */
+.achx-run { font: inherit; font-size: var(--text-base); cursor: pointer; padding: 3px 8px; border: 2px solid var(--outline); background: #389838; color: #fff; box-shadow: 2px 2px 0 var(--outline); white-space: nowrap; }
+.achx-run:hover { background: #2e8a2e; }
+.achx-run:disabled { background: #d8d4c8; color: var(--text-panel-muted); box-shadow: none; cursor: default; }
+.achx-pips .achx-run { margin-left: auto; }
+.achx-run--wide { justify-self: start; }
+.achx-step .achx-run { padding: 2px 6px; margin-top: 2px; }
+body.dark-mode .achx-run:disabled { background: #2a251a; color: #a89c88; }
+
+/* ── Run goals tracker (map HUD): one compact line per goal; colour = status ── */
+#map-screen .map-goals-label { margin-top: 8px; }
+#goal-bar { display: grid; gap: 2px; margin-top: 2px; }
+.achx-goal { font: inherit; cursor: pointer; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 6px; align-items: center; text-align: left;
+  background: none; border: 0; border-left: 4px solid #b9b4a2; padding: 1px 0 1px 4px; color: inherit; min-height: 22px; transition: background .2s; }
+.achx-goal:hover { background: rgba(0, 0, 0, .05); }
+.achx-goal-icon { display: grid; place-items: center; }
+.achx-goal-icon .ach-sprite { width: 20px; height: 20px; }
+.achx-goal-name { font-size: var(--text-base); line-height: 1.3; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.achx-goal-tag { font-size: var(--text-base); color: #8a6a00; white-space: nowrap; }
+.achx-goal--ok, .achx-goal--done { border-left-color: #389838; }
+.achx-goal--open { border-left-color: #d4a800; }
+.achx-goal--lost { border-left-color: var(--red); }
+.achx-goal--lost .achx-goal-name { text-decoration: line-through; opacity: .6; }
+.achx-goal--lost .achx-goal-icon { opacity: .45; }
+.achx-goal--flash { animation: achx-flash .9s steps(3) 2; }
+@keyframes achx-flash { 50% { background: rgba(255, 215, 0, .45); } }
+@media (prefers-reduced-motion: reduce) { .achx-goal--flash { animation: none; } }
+.achx-goal--add { grid-template-columns: 1fr; border: 2px dashed #b9b4a2; padding: 2px 6px; font-size: var(--text-base); text-align: center; color: #7a6400; min-height: 0; }
+body.run-menu-in-run #map-screen .achx-goal-name { color: #4a4638; }
+body.dark-mode .achx-goal:hover { background: rgba(255, 255, 255, .06); }
+body.dark-mode .achx-goal--add { border-color: #5a5444; color: #d4b850; }
+body.dark-mode.run-menu-in-run #map-screen .achx-goal-name { color: rgba(255, 255, 255, .85); }
+body.dark-mode .achx-goal-tag { color: #d4b850; }
+/* Phone: the goals get a row of their own under the bag (owner, Nov 20 2026; they
+   used to be three bare icons at the end of it). One chip per goal: icon, name, count,
+   and the status as the chip's colour; a lost goal is struck through. */
+@media (max-width: 768px) {
+  #map-screen .map-panel-right:has(> #goal-bar:not([style*="none"])) { flex-wrap: wrap; row-gap: 4px; flex-shrink: 0; flex-basis: auto; }
+  #map-screen .map-panel-right > #goal-bar { flex: 1 0 100%; order: 10; display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; margin: 0; }
+  #goal-bar .achx-goal { flex: 1 1 0; min-width: 0; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 4px; padding: 2px 4px; min-height: 24px;
+    border: 2px solid #b9b4a2; border-left-width: 5px; background: rgba(255, 255, 255, .55); }
+  #goal-bar .achx-goal-icon .ach-sprite { width: 16px; height: 16px; }
+  #goal-bar .achx-goal-name { font-size: var(--text-sm); }
+  #goal-bar .achx-goal-tag { font-size: var(--text-sm); }
+  #goal-bar .achx-goal-tag:empty { display: none; }
+  #goal-bar .achx-goal--ok, #goal-bar .achx-goal--done { border-color: #389838; }
+  #goal-bar .achx-goal--open { border-color: #d4a800; }
+  #goal-bar .achx-goal--lost { border-color: var(--red); background: rgba(208, 48, 48, .08); }
+  #goal-bar .achx-goal--add { flex: 0 0 auto; grid-template-columns: auto; border: 2px dashed #b9b4a2; padding: 1px 6px; white-space: nowrap; background: none; }
+  body.dark-mode #goal-bar .achx-goal { background: rgba(0, 0, 0, .25); }
+}
+
+/* Trainer's Checklist (checklist.js): the goal list and the week's goals. */
+.ck-row { cursor: default; }
+.ck-row .achx-pick-text small.ck-row-slot { color: #7a6400; font-size: var(--text-sm); }
+.ck-row-st { font-size: var(--text-sm); white-space: nowrap; padding: 2px 5px; border: 2px solid currentColor; }
+.ck-row-st--ok { color: #2e7a2e; }
+.ck-row-st--open { color: #8a6a00; }
+.ck-row-st--lost { color: var(--red); }
+.ck-week { margin: 6px 0 10px; text-align: left; }
+.ck-week .achx-picker { gap: 4px; }
+.ck-row--plain { border-left-color: var(--outline); }
+/* The game over of a run that failed a checklist goal. */
+.ck-fail { display: grid; gap: 4px; justify-items: center; text-align: center; margin: 0 auto 10px; padding: 8px 12px; max-width: 420px;
+  border: 2px solid var(--red); background: rgba(208, 48, 48, .1); text-transform: none; }
+.ck-fail b { color: var(--red); font-size: var(--text-lg); }
+.ck-fail span { font-size: var(--text-sm); line-height: 1.5; }
+body.dark-mode .ck-row .achx-pick-text small.ck-row-slot { color: #d4b850; }
+
+/* ── Goal picker: compact rows ── */
+.achx-picker { display: flex; flex-direction: column; gap: 4px; }
+.achx-picker-intro { font-size: var(--text-base); line-height: 1.6; margin: 0; text-transform: none; }
+.achx-picker-count { font-size: var(--text-base); color: #7a6400; }
+.achx-pick { font: inherit; cursor: pointer; display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; gap: 8px; align-items: center; text-align: left;
+  background: #f4f0e4; border: 2px solid #b9b4a2; border-left-width: 5px; padding: 5px 6px; color: var(--text-main); }
+.achx-pick:hover { background: #fffbe8; }
+.achx-pick--on { background: #d4ecc9; border-color: #389838; }
+.achx-pick--lost { opacity: .5; cursor: default; }
+.achx-pick.achx-st--ok { border-left-color: #389838; } .achx-pick.achx-st--open { border-left-color: #d4a800; } .achx-pick.achx-st--lost { border-left-color: var(--red); }
+.achx-pick-icon .ach-sprite { width: 24px; height: 24px; }
+.achx-pick-text { display: grid; gap: 2px; min-width: 0; }
+.achx-pick-text b { font-weight: normal; font-size: var(--text-base); line-height: 1.4; }
+.achx-pick-text small { display: block; font-size: var(--text-base); line-height: 1.5; color: var(--text-panel-muted); text-transform: none; overflow-wrap: anywhere; }
+.achx-pick-box { width: 18px; height: 18px; display: grid; place-items: center; border: 2px solid var(--outline); background: #fff; color: #389838; font-size: var(--text-base); line-height: 1; }
+body.dark-mode .achx-pick { background: #1e1c14; }
+body.dark-mode .achx-pick:hover { background: #2a251a; }
+body.dark-mode .achx-pick--on { background: #243824; }
+body.dark-mode .achx-pick-box { background: #2a251a; }
+
+/* ── Hub by place (Nov 17 2026): 3 tabs, region chips, one row per achievement ── */
+.achx-tabs--3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.achx-tabs--3 .achx-tab { justify-content: center; flex-wrap: wrap; white-space: normal; text-align: center; line-height: 1.5; }
+.achx-regs { display: flex; flex-wrap: wrap; gap: 6px; }
+.achx-reg { font: inherit; font-size: var(--text-base); cursor: pointer; padding: 6px 8px; border: 2px solid var(--outline); background: #efe9da; color: #7a6400; display: grid; gap: 4px; text-align: left; }
+.achx-reg small { font-size: var(--text-base); color: var(--text-panel-muted); }
+.achx-reg--on { background: #fff; box-shadow: 0 0 0 2px var(--gold); color: #14110a; }
+.achx-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px; }
+.achx-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; background: #f4f0e4; border: 2px solid #b9b4a2; border-left-width: 6px; padding: 6px 8px; color: var(--text-main); }
+.achx-row--done { background: #d4ecc9; border-color: #389838; }
+.achx-row-icon { width: 32px; height: 32px; display: grid; place-items: center; }
+.achx-row-icon .ach-sprite { width: 32px; height: 32px; }
+.achx-row:not(.achx-row--done) .achx-row-icon { opacity: .7; }
+.achx-row-main { display: grid; gap: 4px; min-width: 0; }
+.achx-row-main b { font-weight: normal; font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
+/* The whole text, always: the row grows instead of cutting it off (owner, Nov 20 2026). */
+.achx-row-main small { display: block; font-size: var(--text-base); line-height: 1.6; color: var(--text-panel-muted); text-transform: none; overflow-wrap: anywhere; }
+.achx-row-end { display: flex; align-items: center; }
+.achx-row-done { font-size: var(--text-base); color: #2a7a2a; }
+.achx-row-pts { font-size: var(--text-base); color: var(--text-panel-muted); white-space: nowrap; }
+/* A goal with several stages: one dot per stage under the text (gold = earned, green = all). */
+.achx-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.achx-dot { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--outline); background: #e6e3d6; }
+.achx-dot--on { background: var(--gold); }
+.achx-row--done .achx-dot--on { background: #389838; }
+.achx-row-main .achx-dots small { display: inline; margin-left: 4px; line-height: 1; }
+/* Monotype Tower / Eight Badges, Eight Partners: a slot per stage under the row
+   (achievements.js ACHX_STRIPS). Filled = counts, taken = cleared with a pick that
+   already counts elsewhere, open = not cleared yet. */
+.achx-slots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 2px 0 2px 40px; }
+.achx-slots--8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.achx-slot { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 4px 2px; min-width: 0; border: 2px solid var(--outline); background: rgba(255, 255, 255, .35); }
+.achx-slot > small { font-size: 8px; line-height: 1.3; color: var(--text-panel-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.achx-slot .type-badge { font-size: 8px; padding: 2px 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.achx-slot--open { border-style: dashed; border-color: #b9b4a2; background: none; }
+.achx-slot--taken { border-style: dashed; }
+.achx-slot--taken .type-badge, .achx-slot--taken .achx-slot-mon { opacity: .4; }
+.achx-slot-open { font-size: 8px; line-height: 15px; color: #9a9584; }
+.achx-slot-taken { font-size: 8px; color: #b0302a; }
+.achx-slot .achx-slot-badge { width: 16px; height: 16px; margin: 0; }
+.achx-slot-mon { width: 44px; height: 44px; margin: -8px 0 -6px; image-rendering: pixelated; }
+body.dark-mode .achx-slot { background: rgba(0, 0, 0, .25); }
+body.dark-mode .achx-slot--open { border-color: #4a4438; background: none; }
+body.dark-mode .achx-slot-taken { color: #ff8a80; }
+@media (max-width: 640px) {
+  .achx-slots, .achx-slots--8 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-left: 0; }
+}
+body.dark-mode .achx-dot { background: #1e1c14; }
+body.dark-mode .achx-dot--on { background: var(--gold); }
+body.dark-mode .achx-row--done .achx-dot--on { background: #2e7a2e; }
+body.dark-mode .achx-reg { background: #2a251a; color: #d4b850; }
+body.dark-mode .achx-reg--on { background: #3a3220; color: #fff1a8; }
+body.dark-mode .achx-row { background: #2a251a; border-color: #4a4438; color: #e8e0c8; }
+body.dark-mode .achx-row--done { background: #1f3a1f; border-color: #389838; }
+body.dark-mode .achx-row-done { color: #7ad07a; }
+@media (max-width: 640px) {
+  .achx-rows { grid-template-columns: 1fr; }
+  .achx-regs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .achx-reg { flex: 0 0 auto; }
+}
+[data-achx-panel] .achx-card[data-achx-card^="league_"] .achx-card-top { display: none; }
+.achx-row-end { gap: 8px; }
+.achx-row-rew { font-size: var(--text-base); color: #2a7a2a; white-space: nowrap; }
+.achx-row--done .achx-row-rew { color: var(--text-panel-muted); }
+.achx-step-rew { font-size: var(--text-base); color: #2a7a2a; }
+.achx-step--done .achx-step-rew { color: inherit; opacity: .8; }
+body.dark-mode .achx-row-rew, body.dark-mode .achx-step-rew { color: #7ad07a; }
+
+/* ── Reward track (Nov 20 2026): 4 tabs, avatar on the rank card, one row per rank ── */
+/* Four tabs (Story, Battle Tower, Challenges, Collection; owner Nov 20 2026): one line on a wide screen, 2 + 2 on a phone.
+   Rewards is the small button on the rank card. */
+.achx-tabs--4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.achx-tabs--4 .achx-tab { justify-content: center; flex-wrap: wrap; white-space: normal; text-align: center; line-height: 1.5; }
+.achx-tab-ready { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; background: var(--red, #d03030); color: #fff !important; border: 2px solid var(--outline); }
+@media (max-width: 640px) { .achx-tabs--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.achx-rw-btn { font: inherit; font-size: var(--text-base); cursor: pointer; justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px; margin-top: 2px; background: #efe9da; color: #7a6400; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); white-space: nowrap; }
+.achx-rw-btn:hover { background: #f6f0e0; }
+.achx-rw-btn--ready { color: #14110a; }
+.achx-rw-btn--on { background: var(--gold); color: #14110a; }
+.achx-rw-btn--on:hover { background: var(--gold); }
+@media (max-width: 640px) { .achx-rank-pts { align-items: center; } .achx-rank-pts .achx-rw-btn { margin: 0 0 0 auto; } }
+body.dark-mode .achx-rw-btn { background: #2a251a; color: #d4b850; }
+body.dark-mode .achx-rw-btn--on { background: var(--gold); color: #14110a; }
+
+.achx-rank-av { position: relative; font: inherit; cursor: pointer; padding: 0; width: 56px; height: 56px; display: grid; place-items: center; background: #cfe6f5; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); }
+.achx-rank-av:hover { background: #dff0fb; }
+.achx-rank-av .achx-lv { position: absolute; right: -8px; bottom: -8px; min-width: 24px; height: 24px; padding: 0 3px; font-size: var(--text-base); box-shadow: none; }
+.achx-rank-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--text-base); color: var(--text-panel-muted); text-transform: none; line-height: 1.5; }
+.achx-rank-next span { display: inline-flex; align-items: center; gap: 4px; color: var(--text-main); }
+.achx-rank-next .achx-rt-pic { margin: -4px 0; }
+.achx-ready { font: inherit; font-size: var(--text-base); cursor: pointer; padding: 4px 6px; margin-top: 2px; background: var(--gold); color: #14110a; border: 2px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); white-space: nowrap; animation: achx-ready-pulse 1.4s steps(2) infinite; }
+@keyframes achx-ready-pulse { 50% { background: #fff1a8; } }
+.achx-rankgift { color: #7a6400; }
+
+.achx-rt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--text-base); color: #7a6400; padding: 4px 2px; }
+.achx-track { display: flex; flex-direction: column; }
+.achx-rt { position: relative; display: grid; grid-template-columns: 36px 52px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 60px; padding: 4px 8px 4px 0; color: var(--text-main); border-bottom: 2px solid #e2ddcd; }
+/* The line through every rank: green up to yours, grey after. */
+.achx-rt-node { position: relative; align-self: stretch; display: grid; place-items: center; }
+.achx-rt-node::before { content: ''; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; background: #cfc8b4; }
+.achx-rt--reached .achx-rt-node::before { background: #389838; }
+.achx-rt:first-child .achx-rt-node::before { top: 50%; }
+.achx-rt:last-child .achx-rt-node::before { bottom: 50%; }
+.achx-rt-node b { position: relative; z-index: 1; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 2px; font-weight: normal; font-size: var(--text-base); background: #e6e3d6; color: var(--text-panel-muted); border: 2px solid var(--outline); }
+.achx-rt--reached .achx-rt-node b { background: #389838; color: #fff; }
+.achx-rt--cur .achx-rt-node b { background: var(--gold); color: #14110a; box-shadow: 0 0 0 3px #fff1a8; }
+.achx-rt-icon { display: grid; place-items: center; width: 52px; height: 52px; }
+.achx-rt--locked .achx-rt-icon { opacity: .45; }
+.achx-rt--locked .achx-rt-icon .prof-face img { filter: brightness(0); opacity: .5; }
+.achx-rt-main { display: grid; gap: 4px; min-width: 0; }
+.achx-rt-main b { font-weight: normal; font-size: var(--text-base); line-height: 1.5; overflow-wrap: anywhere; }
+.achx-rt-main small { font-size: var(--text-base); line-height: 1.5; color: var(--text-panel-muted); text-transform: none; }
+.achx-rt--locked .achx-rt-main b { color: var(--text-panel-muted); }
+/* A stage piece riding on the rank (profile background / time of day). */
+.achx-rt-extra { display: flex; align-items: center; gap: 6px; font-size: var(--text-base); line-height: 1.4; color: #2e6eb5; text-transform: none; }
+.achx-rt-scene { position: relative; flex: none; width: 48px; height: 24px; overflow: hidden; background: #a8d8f0 center bottom / cover no-repeat; image-rendering: pixelated; border: 2px solid var(--outline); }
+.achx-rt-scene img { position: absolute; left: 50%; bottom: 1px; width: 70%; height: auto; transform: translateX(-50%); image-rendering: pixelated; }
+.achx-rt--locked .achx-rt-scene { filter: grayscale(1); opacity: .5; }
+.achx-rt--locked .achx-rt-extra { color: var(--text-panel-muted); }
+body.dark-mode .achx-rt-extra { color: #7ab8f0; }
+body.dark-mode .achx-rt--locked .achx-rt-extra { color: #a89c88; }
+.achx-rt-end { display: flex; align-items: center; }
+.achx-rt-lock { font-size: var(--text-base); color: var(--text-panel-muted); white-space: nowrap; }
+.achx-rt--ready { background: #fff6c4; }
+.achx-rt--ready .achx-rt-claim { background: var(--gold); color: #14110a; }
+.achx-rt--ready .achx-rt-claim:hover { background: #ffe24a; }
+.achx-rt--ms { background: #f4ecd0; }
+.achx-rt--ms.achx-rt--ready { background: #fff1a8; }
+.achx-rt--ms .achx-rt-main small { color: #7a6400; }
+.achx-rt-pic { position: relative; display: inline-grid; place-items: center; flex: none; }
+.achx-rt-pic .achx-rt-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+/* Egg sprites sit small in a 96px frame: draw them 2.5x the box, centred. */
+.achx-rt-pic--egg .achx-rt-img { position: absolute; left: 50%; top: 50%; width: 250%; height: 250%; max-width: none; transform: translate(-50%, -50%); }
+.achx-tab-ready { line-height: 1; font-size: var(--text-base); }
+.achx-rt-pic .variant-icon { position: absolute; right: 0; top: 0; width: 9px; height: 9px; }
+body.dark-mode .achx-rank-av { background: #1e3346; }
+body.dark-mode .achx-rt { border-color: #3a3428; color: #e8e0c8; }
+body.dark-mode .achx-rt-node::before { background: #4a4438; }
+body.dark-mode .achx-rt--reached .achx-rt-node::before { background: #389838; }
+body.dark-mode .achx-rt-node b { background: #2a251a; color: #a89c88; }
+body.dark-mode .achx-rt--reached .achx-rt-node b { background: #2e7a2e; color: #fff; }
+body.dark-mode .achx-rt--cur .achx-rt-node b { background: var(--gold); color: #14110a; box-shadow: 0 0 0 3px #5a4c10; }
+body.dark-mode .achx-rt--ready { background: #3a3214; }
+body.dark-mode .achx-rt--ms { background: #2a2414; }
+body.dark-mode .achx-rt--ms.achx-rt--ready { background: #4a3e10; }
+body.dark-mode .achx-rt-head, body.dark-mode .achx-rankgift, body.dark-mode .achx-rt--ms .achx-rt-main small { color: #d4b850; }
+@media (prefers-reduced-motion: reduce) { .achx-ready { animation: none; } }
+@media (max-width: 640px) {
+  .achx-rank { grid-template-columns: auto 1fr; }
+  .achx-rt { grid-template-columns: 32px 44px minmax(0, 1fr) auto; gap: 6px; padding-right: 4px; }
+  .achx-rt-icon { width: 44px; height: 44px; }
+}
+.achx-recap-ready { justify-self: start; margin-top: 2px; }
+
+/* Claiming achievement rewards (owner, Nov 21 2026): a done row whose reward waits
+   gets a gold edge and a gold Claim button; the bar above the tabs claims them all. */
+.achx-claimbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 2px; padding: 6px 8px; border: 2px solid var(--outline); background: #fff3c4; color: #6a5400; font-size: var(--text-base); }
+.achx-claim { background: #c8920c; }
+.achx-claim:hover { background: #ad7d08; }
+.achx-claim:disabled { background: #d8d4c8; }
+.achx-row--claim { background: #fff8dc; border-color: #c8920c; }
+.achx-row--claim .achx-row-end { gap: 6px; }
+.achx-tab .achx-tab-ready { color: #fff; }
+body.dark-mode .achx-claimbar { background: #3a3018; color: #ffe27a; }
+body.dark-mode .achx-row--claim { background: #33291a; border-color: #b08410; }
+@media (max-width: 640px) {
+  .achx-claimbar { padding: 5px 6px; }
+  .achx-row--claim .achx-row-end { flex-direction: column; align-items: flex-end; gap: 4px; }
+}
